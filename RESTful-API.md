@@ -142,7 +142,7 @@ alias of String.
  + 403: 未登录
  + 200 -> `String = 'OK'`
 
-### API<User> /api/users/
+### API\<User\> /api/users/
 
 ##### Filters
 
@@ -189,7 +189,7 @@ type Category = {
 
  + 200 -> `String = 'OK'`
 
-### API<Notice> /api/notices/
+### API\<Notice\> /api/notices/
 
 ##### Filters
 
