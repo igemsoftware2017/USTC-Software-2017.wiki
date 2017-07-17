@@ -144,6 +144,10 @@ alias of String.
 
 ### API\<User\> /api/users/
 
+##### Notes
+
+`<id>` 可用 字符串 `me` 替换，以访问当前登录用户的信息。若未登录，返回 404。
+
 ##### Filters
 
  + `username`
