@@ -36,3 +36,7 @@ user_field = models.ForeignKey(settings.AUTH_USER_MODEL)
  + `avatar_url`：头像 URL
  + `education`：教育信息
  + `major`：专业信息
+
+#### 实例属性
+
+ + `api_url`：返回 RESTful API 中指向此对象的 URL
