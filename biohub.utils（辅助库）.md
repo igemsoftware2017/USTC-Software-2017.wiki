@@ -87,7 +87,7 @@ serializer = UserSerializer(fields = ('id', 'username'))  # 使用 serializer �
 
 带参类装饰器，用于将一个 model class 与一个 serializer class 联系起来。这样做的好处是：当你想获取一个 model class 的 serializer （用于 nested serializing 等）时，你不必关注该 serializer 的定义位置即可获取之，一定程度上降低了两个模块的耦合度。可选参数 `can_override` 指定该绑定关系是否可以被覆盖。
 
-### get_by_model(model_class)
+#### get_by_model(model_class)
 
 获取与 `model_class` 绑定的 serializer。
 
