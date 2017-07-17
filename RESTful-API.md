@@ -84,7 +84,7 @@ alias of String.
  + 对获取单个对象的操作使用 filters 时，可能会导致 404。
  + 筛选 `Boolean` 域时，传入字符串 `True` 或 `False`。
 
-#### POST /api/users/register/
+### POST /api/users/register/
 
 ##### Input
 
@@ -102,7 +102,7 @@ alias of String.
  + 404: 当前已有用户登录
  + 200 -> `User`: 自动将用户登入
 
-#### POST /api/users/login/
+### POST /api/users/login/
 
 ##### Input
 
@@ -118,14 +118,14 @@ alias of String.
  + 404: 当前已有用户登录
  + 200 -> `User`
 
-#### GET /api/users/logout/
+### GET /api/users/logout/
 
 ##### Output
 
  + 403: 未登录
  + 200 -> `String = 'OK'`
 
-#### POST /api/users/change_password/
+### POST /api/users/change_password/
 
 ##### Input
 
@@ -142,7 +142,7 @@ alias of String.
  + 403: 未登录
  + 200 -> `String = 'OK'`
 
-#### API<User> /api/users/
+### API<User> /api/users/
 
 ##### Filters
 
@@ -161,13 +161,13 @@ alias of String.
 
 自己只能更新自己。
 
-#### GET /api/notices/categories/
+### GET /api/notices/categories/
 
 ##### Output
 
  + 200 -> `List<String>`: 分类列表
 
-#### GET /api/notices/categories_detail/
+### GET /api/notices/categories_detail/
 
 ##### Output
 
@@ -181,15 +181,15 @@ type Category = {
 
  + 200 -> `List<Category>`：分类详情信息
 
-#### GET /api/notices/mark_all_as_read/
+### GET /api/notices/mark_all_as_read/
 
  + 200 -> `String = 'OK'`
 
-#### GET /api/notices/<id>/mark_read/
+### GET /api/notices/<id>/mark_read/
 
  + 200 -> `String = 'OK'`
 
-#### API<Notice> /api/notices/
+### API<Notice> /api/notices/
 
 ##### Filters
 
