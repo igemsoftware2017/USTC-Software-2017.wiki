@@ -13,11 +13,51 @@
 #### 字段
 
  + `id`
- + `user`：被通知的用户
+ + `user`：被通知的用户，`related_name` 为 `notices`
  + `created`：事件被触发的时间
  + `message`：通知正文
  + `has_read`：是否已阅的标志位
  + `category`：通知分类
+
+#### 实例属性
+
+###### .mark_read()
+
+将自己标为已读
+
+#### QuerySet 方法
+
+##### .user_notices(user)
+
+筛选属于用户 `user` 的通知。
+
+##### .unread()
+
+筛选未读的通知。
+
+##### .mark_read()
+
+把当前结果集标为已读。
+
+##### .categories()
+
+返回当前结果集包含的分类列表。
+
+##### .categories()
+
+返回当前结果集中分类的统计信息，返回值类似于
+
+```python
+[{
+  "category": "A",
+  "count": 10,
+  "unread": 9
+}, {
+  "category": "B",
+  "count": 5,
+  "unread": 1
+}]
+```
 
 ### tool
 
