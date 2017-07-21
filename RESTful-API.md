@@ -92,8 +92,7 @@ alias of String.
 {
     username*: String,
     email*: Email,
-    password*: String,
-    password2*: String
+    password*: String
 }
 ```
 
