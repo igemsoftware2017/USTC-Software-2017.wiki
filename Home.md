@@ -4,3 +4,5 @@
 
  + [biohub.core](./biohub.core)
  + [biohub.utils](./biohub.utils)
+
+插件系统文档： [biohub.core.plugins](./biohub.core.plugins)
