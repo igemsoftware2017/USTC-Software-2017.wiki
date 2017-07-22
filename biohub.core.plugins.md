@@ -20,13 +20,13 @@
 
 详细用法请参考 `manage.py help <subcommand>`。
 
-#### .config
+### .config
 
 ##### .PluginConfig
 
 Plugin Config 的公共基类。
 
-#### .exceptions
+### .exceptions
 
 ##### .RemovalError
 
@@ -44,7 +44,7 @@ Plugin Config 的公共基类。
 
 加载插件时更新 URLConf 过程中发生的异常。
 
-#### registry
+### .registry
 
 ##### .manager
 
