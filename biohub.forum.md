@@ -2,6 +2,9 @@
 
 ![relation_graph](http://home.ustc.edu.cn/~wscwdy/Selection_052.png)
 
+> Lab Record, Documents, Commit Object实际上均为class Article，见forum/bio_models.py。
+>
+
 ## 论坛设计
 
 - 积块(Biobricks)
@@ -9,11 +12,12 @@
   - Part内容(类似Repository)
 
     - 每个Part的描述。构成列表。
-      - **text** Part name
+      - **text[title]** Part name
       - **text** Part type
       - **text** Short description
       - **text/image/file** Documents(可被请求更改)
-      - **text** Part's sequence
+      - **text** Part's sequence A
+      - **text** Part's sequence B
       - **text/image/file**: 实验记录(可被请求更改)
     - 附属的讨论区(类似Issues)
 
@@ -22,6 +26,30 @@
     每个用户创建自己的Device。选取Parts组成一个Device
 
 - 工作室
+
+  - Studio
+
+    - **text[title]** name
+
+    - **Foreign Key** Users
+
+      指向User的ManytoMany Field。
+
+    - **text[content]** description
+
+    - Thread
+
+      - **text[title]** title
+      - **text[content]** content
+      - **Foreign Key** author
+      - **DateTime** update_time
+      - **DateTime** pub_time
+      - **Bool** is_visible
+      - **Bool** is_sticky
+
+    - Post
+
+    - Comment
 
 
 
