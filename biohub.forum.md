@@ -29,31 +29,87 @@
 
   - Studio
 
-    - **text[title]** name
+    - **text[title]** name  工作室名称
 
-    - **Foreign Key** Users
+    - **Foreign Key** Users    指向User的ManytoMany Field。
 
-      指向User的ManytoMany Field。
-
-    - **text[content]** description
+    - **text[content]** description  工作室描述
 
     - Thread
 
-      - **text[title]** title
-      - **text[content]** content
-      - **Foreign Key** author
-      - **DateTime** update_time
-      - **DateTime** pub_time
-      - **Bool** is_visible
-      - **Bool** is_sticky
+      - **text[title]** title  Thread的标题
+      - **text[content]** content   内容
+      - **Foreign Key** author   作者，指向User的外键
+      - **DateTime** update_time   更新时间，指作者更新这个主题帖子的时间
+      - **DateTime** pub_time   发布时间
+      - **Bool** is_visible   是否能够被除了作者之外的人看到
+      - **Bool** is_sticky   是否置顶
 
     - Post
+      - **Foreign Key** thread  指向thread的外键
+      - **Text** content   Post内容
+      - **ForeignKey** author   作者，指向User的外键
+      - **DateTime** update_time   更新时间
+      - **DateTime** pub_time   发布时间
+      - **Bool** is_visible   是否能够被除了作者之外的人看到
+      - **Integer** up_vote_num  点赞数
+      - **Integer** down_vote_num  点踩数
+      - **Bool** is_comment   是否是一个评论 （这个field不用管，会由__init__自动处理）
 
     - Comment
+      - **Foreign Key** thread  指向thread的外键
+      - **Text** content   Post内容
+      - **ForeignKey** author   作者，指向User的外键
+      - **DateTime** update_time   更新时间
+      - **DateTime** pub_time   发布时间
+      - **Bool** is_visible   是否能够被除了作者之外的人看到
+      - **Integer** up_vote_num  点赞数
+      - **Integer** down_vote_num  点踩数
+      - **Bool** is_comment   是否是一个评论  （这个field不用管，会由__init__自动处理）
+
+      - **Foreign Key** reply_to  
+          回复对象，指向Post（comment在Model层次其实也是一个Post）的外键。设置了related_name="comments"
 
 
 
-## APIs
+
+
+## Methods
+
+- Studio
+
+    - Thread
+
+        + .hide()
+            隐藏这个thread以及这个thread下的所有post、comment，使得他们不再对公众开放
+
+        + .show()
+            显示这个thread以及这个thread下的所有post、comment，对公众开放
+
+        #### 注意：以下get_post_set_...三个方法是t.post_set.all/filter/get对应的替代方法。因为Comment继承了Post，在Models层面Comment也是Post，如果直接用t.post_set.all/filter/get，会同时获得comment而不只是thread下的post。
+
+        + .get_post_set_all()
+            获取这个thread的所有post (不会包含comment)
+
+        + .get_post_set_filter(*args, **kwargs)
+            获取这个thread的所有post (不会包含comment)，并且能提供参数进行筛选
+
+        + .get_post_set_by(*args, **kwargs)
+            获取这个thread的某一个post，提供参数进行选择
+
+    - Post
+        + .hide()
+            隐藏这个post以及这个post下的所有comment，使得他们不再对公众开放
+
+        + .show()
+            显示这个post以及这个post下的所有comment，对公众开放
+
+    - Comment
+        + .hide()
+            隐藏这个comment，使得他们不再对公众开放
+
+        + .show()
+            显示这个comment，对公众开放
 
 
 
