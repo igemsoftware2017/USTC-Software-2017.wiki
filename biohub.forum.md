@@ -15,10 +15,10 @@
       - **text[title]** Part name
       - **text** Part type
       - **text** Short description
-      - **text/image/file** Documents(可被请求更改)
+      - **text/image/file** Documents(可被请求更改)，related_name='part_from_doc'
       - **text** Part's sequence A
       - **text** Part's sequence B
-      - **text/image/file**: 实验记录(可被请求更改)
+      - **text/image/file**: 实验记录(可被请求更改)，related_name='part_from_record'
     - 附属的讨论区(类似Issues)
 
   - Device
@@ -31,11 +31,13 @@
 
     - **text[title]** name  工作室名称，必须不与已有的studio name重复
 
-    - **ManytoMany Field** users    指向User的ManytoMany Field
+    - **ManytoMany Field** users    指向User的ManytoMany Field， related_name='studios_from_user'
 
-    - **Foreign Key** administrator   管理员，指向User的外键，比普通user多了将接受成员、清理成员的权限（工作室创建者将成为管理员）
+    - **Foreign Key** administrator   管理员，指向User的外键，比普通user多了将接受成员、清理成员的权限（工作室创建者将成为管理员），related_name='studios_from_admin'
 
          **注意：administrator与users应该是不兼容的，加了一个用户到administrator里面就不要再加到users里面了**
+
+         **注意：创建studio的同时必须指定administrator，否则studio会被认为是没有user的studio而被清理。**
 
     - **text[content]** description  工作室描述
 
@@ -126,27 +128,33 @@
 
 ## Signals
 
-- hide_attached_posts() signal:pre_delete, sender=Thread
+- hide_attached_posts() signal: pre_delete, sender=Thread
 
     当thread被删除时触发，隐藏这个thread下对应的所有post和comment。
 
-- hide_attached_comments() signal:pre_delete, sender=Post
+- hide_attached_comments() signal: pre_delete, sender=Post
 
     当post被删除时触发，隐藏这个post下对应的所有comment。
 
-- hide_attached_threads() signal:pre_delete, sender=Studio; pre_delete, sender=Part
+- hide_attached_threads() signal: pre_delete, sender=Studio; pre_delete, sender=Part
 
     当part或者studio被删除时触发，隐藏这个part或者studio下对应的所有thread、post和comment。
 
-- delete_studio_with_no_user__m2m() signal:m2m_changed, sender=Studio.users.through
+- delete_studio_with_no_user__m2m() signal: m2m_changed, sender=Studio.users.through
 
     当studio与user之间的manytomany关系发生改变时触发，如果是有remove动作，则判断studio的users、administrator是否为空，如果为空，删除掉studio。
 
     **注意：因为signal中无法获取采用clear()方法时移除的studio与user关系，故为了能正常清理没有user和administrator的studio，请不要使用clear()方法。**
 
-- delete_studio_with_no_user__del() signal:pre_delete, sender=User
+- delete_studio_with_no_user__del() signal: pre_delete, sender=User
 
     当user被删除时触发，判断studio的users、administrator是否为空，如果为空，删除掉studio。
+
+- delete_studio_with_no_user__save() signal: post_save, sender=Studio
+
+    当studio有save的时候触发，判断studio的users、administrator是否为空，如果为空，删除掉studio。
+
+    **注意：admin采用remove方式退出studio的时候，如admin.studios_from_admin.remove(studio)，须加上bulk=False参数，确保post_save信号被触发。即改为：admin.studios_from_admin.remove(studio, bulk=False)。如果不是admin，而是普通的user，不用加这个参数。**
 
 
 
