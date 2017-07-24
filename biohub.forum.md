@@ -24,10 +24,15 @@
   - Device
 
     - Device的信息
-      - **text[title]**text Short description
+
+      - **text** Device name
+
+
+      - **text[title]** Short description
       - **text/image/file** Documents(可被请求更改)
       - **text** external_Parts(按约定好的格式，如："BBa_K808013,BBa_K648028")
       - **ManytoMany Field** internal_Parts
+      - **text/image/file** 实验记录(可被请求更改)
 
       > external_Parts: 未在本Web系统中登记的Part，可考虑在前端将其parse并计算出其在igem官网的URL。
       >
@@ -37,6 +42,35 @@
     每个用户创建自己的Device。选取Parts组成一个Device
 
     - 附属的讨论区(类似Issues)
+
+  - Part/Device
+
+    - 描述
+
+      _Public_:
+
+      - **Bool** ispart 标记是Part还是Device 
+
+
+      - **text[title]** name
+      - **text** short description
+      - **text/image/file** Documents(可被请求更改)
+      - **text/image/file**: 实验记录(可被请求更改)
+
+      _Private to Part_:
+
+      - **text** Part type
+
+
+      - **text** Part's sequence A
+      - **text** Part's sequence B
+
+      _Private to Device_:
+
+      - **text** external_Parts(按约定好的格式，如："BBa_K808013,BBa_K648028")
+      - **ManytoMany Field** internal_Parts
+
+    - 附属的讨论区
 
 - 工作室
 
