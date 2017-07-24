@@ -29,9 +29,13 @@
 
   - Studio
 
-    - **text[title]** name  工作室名称
+    - **text[title]** name  工作室名称，必须不与已有的studio name重复
 
-    - **Foreign Key** Users    指向User的ManytoMany Field。
+    - **ManytoMany Field** users    指向User的ManytoMany Field
+
+    - **Foreign Key** administrator   管理员，指向User的外键，比普通user多了将接受成员、清理成员的权限（工作室创建者将成为管理员）
+
+         **注意：administrator与users应该是不兼容的，加了一个用户到administrator里面就不要再加到users里面了**
 
     - **text[content]** description  工作室描述
 
@@ -66,7 +70,6 @@
       - **Integer** up_vote_num  点赞数
       - **Integer** down_vote_num  点踩数
       - **Bool** is_comment   是否是一个评论  （这个field不用管，会由__init__自动处理）
-
       - **Foreign Key** reply_to  
           回复对象，指向Post（comment在Model层次其实也是一个Post）的外键。设置了related_name="comments"
 
@@ -81,35 +84,71 @@
     - Thread
 
         + .hide()
+
             隐藏这个thread以及这个thread下的所有post、comment，使得他们不再对公众开放
 
         + .show()
+
             显示这个thread以及这个thread下的所有post、comment，对公众开放
 
-        #### 注意：以下get_post_set_...三个方法是t.post_set.all/filter/get对应的替代方法。因为Comment继承了Post，在Models层面Comment也是Post，如果直接用t.post_set.all/filter/get，会同时获得comment而不只是thread下的post。
+        **注意：以下get_post_set_...三个方法是t.post_set.all/filter/get对应的替代方法。因为Comment继承了Post，在Models层面Comment也是Post，如果直接用t.post_set.all/filter/get，会同时获得comment而不只是thread下的post。**
 
         + .get_post_set_all()
+
             获取这个thread的所有post (不会包含comment)
 
         + .get_post_set_filter(*args, **kwargs)
+
             获取这个thread的所有post (不会包含comment)，并且能提供参数进行筛选
 
         + .get_post_set_by(*args, **kwargs)
+
             获取这个thread的某一个post，提供参数进行选择
 
     - Post
         + .hide()
+
             隐藏这个post以及这个post下的所有comment，使得他们不再对公众开放
 
         + .show()
+
             显示这个post以及这个post下的所有comment，对公众开放
 
     - Comment
         + .hide()
+
             隐藏这个comment，使得他们不再对公众开放
 
         + .show()
+
             显示这个comment，对公众开放
+
+
+## Signals
+
+- hide_attached_posts() signal:pre_delete, sender=Thread
+
+    当thread被删除时触发，隐藏这个thread下对应的所有post和comment。
+
+- hide_attached_comments() signal:pre_delete, sender=Post
+
+    当post被删除时触发，隐藏这个post下对应的所有comment。
+
+- hide_attached_threads() signal:pre_delete, sender=Studio; pre_delete, sender=Part
+
+    当part或者studio被删除时触发，隐藏这个part或者studio下对应的所有thread、post和comment。
+
+- delete_studio_with_no_user__m2m() signal:m2m_changed, sender=Studio.users.through
+
+    当studio与user之间的manytomany关系发生改变时触发，如果是有remove动作，则判断studio的users、administrator是否为空，如果为空，删除掉studio。
+
+    **注意：因为signal中无法获取采用clear()方法时移除的studio与user关系，故为了能正常清理没有user和administrator的studio，请不要使用clear()方法。
+
+- delete_studio_with_no_user__del() signal:pre_delete, sender=User
+
+    当user被删除时触发，判断studio的users、administrator是否为空，如果为空，删除掉studio。
+
+
 
 
 
