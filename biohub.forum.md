@@ -9,39 +9,7 @@
 
 - 积块(Biobricks)
 
-  - Part内容(类似Repository)
 
-    - 每个Part的描述。构成列表。
-      - **text[title]** Part name
-      - **text** Part type
-      - **text** Short description
-      - **text/image/file** Documents(可被请求更改)，related_name='part_from_doc'
-      - **text** Part's sequence A
-      - **text** Part's sequence B
-      - **text/image/file**: 实验记录(可被请求更改)，related_name='part_from_record'
-    - 附属的讨论区(类似Issues)
-
-  - Device
-
-    - Device的信息
-
-      - **text** Device name
-
-
-      - **text[title]** Short description
-      - **text/image/file** Documents(可被请求更改)
-      - **text** external_Parts(按约定好的格式，如："BBa_K808013,BBa_K648028")
-      - **ManytoMany Field** internal_Parts
-      - **text/image/file** 实验记录(可被请求更改)
-
-      > external_Parts: 未在本Web系统中登记的Part，可考虑在前端将其parse并计算出其在igem官网的URL。
-      >
-      > internal_Parts: 已在本Web系统中登记的Part，将直接由后端给出其信息页面的URL。
-      >
-
-    每个用户创建自己的Device。选取Parts组成一个Device
-
-    - 附属的讨论区(类似Issues)
 
   - Part/Device
 
@@ -50,9 +18,9 @@
       _Public_:
 
       - **Bool** ispart 标记是Part还是Device 
-
-
       - **text[title]** name
+      - **Foreign Key** owner
+      - **ManytoMany Field** followers
       - **text** short description
       - **text/image/file** Documents(可被请求更改)
       - **text/image/file**: 实验记录(可被请求更改)
@@ -60,8 +28,6 @@
       _Private to Part_:
 
       - **text** Part type
-
-
       - **text** Part's sequence A
       - **text** Part's sequence B
 
@@ -69,6 +35,11 @@
 
       - **text** external_Parts(按约定好的格式，如："BBa_K808013,BBa_K648028")
       - **ManytoMany Field** internal_Parts
+
+      > external_Parts: 未在本Web系统中登记的Part，可考虑在前端将其parse并计算出其在igem官网的URL。
+      >
+      > internal_Parts: 已在本Web系统中登记的Part，将直接由后端给出其信息页面的URL。
+      >
 
     - 附属的讨论区
 
