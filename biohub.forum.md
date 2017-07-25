@@ -197,7 +197,7 @@
 - 403: 未登录
 - 200 -> `String = 'OK'`
 
-### \<API\> /api/forum/threads
+### \<API\> /api/forum/threads/thread\<id\>
 
 #### Notes
 
@@ -305,9 +305,17 @@
 
 ## Internal methods
 
-add\_to\_studio(user, studio)
+- add\_to\_studio(user, studio)
 
-exit\_studio(user, studio)
+- exit\_studio(user, studio)
+
+- update\_record(commit\_obj, part)
+
+  同意更新时直接调用，将part对应的实验记录替换为commit\_obj
+
+- update\_doc(commit\_obj, part)
+
+  同意更新时直接调用，将part对应的描述文档替换为commit\_obj
 
 参数未多想。
 
