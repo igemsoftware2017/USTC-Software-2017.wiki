@@ -201,7 +201,7 @@
 - 403: 未登录
 - 200 -> `String = 'OK'`
 
-### \<API\> /api/forum/threads/thread\<id\>
+### \<API\> /api/forum/threads/\<thread\_id\>
 
 #### Notes
 
@@ -268,9 +268,9 @@
 
 ### function-based APIs
 
-- /api/forum/exit\_studio
+- /api/forum/quit\_studio
 
-  退出工作室，对应函数exit\_studio
+  退出工作室，对应函数quit\_studio
 
 - /api/forum/invite\_to\_studio
 
