@@ -115,15 +115,15 @@
 
         **注意：以下get_post_set_...三个方法是t.post_set.all/filter/get对应的替代方法。因为Comment继承了Post，在Models层面Comment也是Post，如果直接用t.post_set.all/filter/get，会同时获得comment而不只是thread下的post。**
 
-        + .get_post_set_all()
+        + .get\_post\_set\_all()
 
             获取这个thread的所有post (不会包含comment)
 
-        + .get_post_set_filter(*args, **kwargs)
+        + .get\_post\_set\_filter(*args, **kwargs)
 
             获取这个thread的所有post (不会包含comment)，并且能提供参数进行筛选
 
-        + .get_post_set_by(*args, **kwargs)
+        + .get\_post\_set\_by(*args, **kwargs)
 
             获取这个thread的某一个post，提供参数进行选择
 
@@ -148,48 +148,171 @@
 
 ## Signals
 
-- hide_attached_posts() signal: pre_delete, sender=Thread
+- hide\_attached\_posts() signal: pre_delete, sender=Thread
 
     当thread被删除时触发，隐藏这个thread下对应的所有post和comment。
 
-- hide_attached_comments() signal: pre_delete, sender=Post
+- hide\_attached\_comments() signal: pre_delete, sender=Post
 
     当post被删除时触发，隐藏这个post下对应的所有comment。
 
-- hide_attached_threads() signal: pre_delete, sender=Studio; pre_delete, sender=Part
+- hide\_attached\_threads() signal: pre_delete, sender=Studio; pre_delete, sender=Part
 
     当part或者studio被删除时触发，隐藏这个part或者studio下对应的所有thread、post和comment。
 
-- delete_studio_with_no_user__m2m() signal: m2m_changed, sender=Studio.users.through
+- delete\_studio\_with\_no\_user\_\_m2m() signal: m2m_changed, sender=Studio.users.through
 
     当studio与user之间的manytomany关系发生改变时触发，如果是有remove动作，则判断studio的users、administrator是否为空，如果为空，删除掉studio。
 
     **注意：因为signal中无法获取采用clear()方法时移除的studio与user关系，故为了能正常清理没有user和administrator的studio，请不要使用clear()方法。**
 
-- delete_studio_with_no_user__del() signal: pre_delete, sender=User
+- delete\_studio\_with\_no\_user\_\_del() signal: pre\_delete, sender=User
 
     当user被删除时触发，判断studio的users、administrator是否为空，如果为空，删除掉studio。
 
-- delete_studio_with_no_user__save() signal: post_save, sender=Studio
+- delete\_studio\_with\_no\_user\_\_save() signal: post\_save, sender=Studio
 
     当studio有save的时候触发，判断studio的users、administrator是否为空，如果为空，删除掉studio。
 
-    **注意：admin采用remove方式退出studio的时候，如admin.studios_from_admin.remove(studio)，须加上bulk=False参数，确保post_save信号被触发。即改为：admin.studios_from_admin.remove(studio, bulk=False)。如果不是admin，而是普通的user，不用加这个参数。**
+    **注意：admin采用remove方式退出studio的时候，如admin.studios\_from\_admin.remove(studio)，须加上bulk=False参数，确保post\_save信号被触发。即改为：admin.studios\_from\_admin.remove(studio, bulk=False)。如果不是admin，而是普通的user，不用加这个参数。**
 
 
 
 
+## APIs
 
-## internal methods(待续)
+### POST /api/forum/new_thread/
 
-- `create_thread`
+#### Input
 
-  **input:**
+```json
+{
+    title*: String,
+    content*: String,
+}
+```
+
+#### Output
+
+- 403: 未登录
+- 200 -> `String = 'OK'`
+
+### \<API\> /api/forum/threads
+
+#### Notes
+
+若未登录，返回404
+
+\<id\>可用`me`替换，以访问当前登录用户的信息。
+
+#### Filters
+
+> 典型用途：按标题或内容对thread进行搜索
+
+- title
+- content
+
+#### Operations
+
+- create
+
+
+- list
+
+  > list需要复写，加上过滤掉其他工作室的帖子
+  >
+  > 其他工作室的内容不应被看到
+
+- update
+
+  > 更新某个帖子，需要检查当前登入用户
+
+- retrieve
+
+  > 查看某个帖子
+
+- patch? 未必需要
+
+- delete
+
+  > 需要检查当前登入用户是否拥有这个帖子
+
+### \<API\> /api/forum/posts/\<post\_id>/
+
+- create
+
+  > 重写`create()`?
+
+### \<API\> /api/forum/comments/\<comment\_id\>
+
+### \<API\> /api/forum/invitations 
+
+/api/forum/invitations/listmine
+
+/api/forum/invitations/listothers
+
+将query\_set过滤成只含有与自己有关的邀请。
+
+#### operations:
+
+- create
+- update
+- retrieve
+- list
+
+> 有两种list操作。显示自己的邀请和显示别人对自己发的邀请。
+
+### function-based APIs
+
+- /api/forum/exit\_studio
+
+  退出工作室，对应函数exit\_studio
+
+- /api/forum/invite\_to\_studio
 
   ```
-  string title
+  POST data:
+  user_id 邀请人id
+  invited_user_id_list (如:"27,35,69") 被邀请的用户id列表
   ```
+
+  由”邀请其他人进入工作室“功能触发，做两件事情：
+
+  - 创建一个或多个invitation对象
+
+    (新写一个model。该model包括：
+
+    - 邀请人
+    - 被邀请人
+    - **邀请至的studio的外键**
+    - 邀请目前状态：待回复、已同意，可以不用写拒绝状态)
+
+  - 发送一个notice?(可选)
+
+  用户界面有”邀请“这一通知栏。该栏目有“invitations from me”, "invitations to me"两块区域，从invitation model获取数据，同时也要获取studio\_id，之后同意时有用。
+
+  点击同意按钮时触发调用：
+
+- /api/forum/agreed\_to
+
+  ```
+  POST data:
+  "user_id" 当前登陆的用户唯一id
+  "<studio_id>"
+  ```
+
+  后端检查数据有效性，即检查是否确实存在一个invitation对象，邀请user\_id进入id为studio\_id的工作室，如果为真，则调用内部函数add\_to\_studio
+
+## Internal methods
+
+add\_to\_studio(user, studio)
+
+exit\_studio(user, studio)
+
+参数未多想。
+
 ## 媒体的上传与存储
+
   - 可通过**上传**或**指明外链**两种方式添加媒体(目前媒体仅为文件、图片)。由用户上传的媒体，会返回媒体新的URL。之后仅讨论用户上传的媒体。
 
   - 文件、图片本身可集中存储于服务器的一个目录下。
