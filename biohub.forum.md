@@ -1,3 +1,22 @@
+# 更改
+- 去掉工作室
+## 对Part设计的更改
+- 去掉创建者owner字段，因为Part不再由用户创建，而是本身存在于论坛。
+
+- 扩充Part表的字段。包括名称，设计者，组名，描述文字，Ruler信息，Assemly Compability，Category，Parameters以及gb文件(先爬取整个文件之后再在本地提取有用部分，如Ruler信息)。
+
+- 初始数据库中含有igem官网的Part的描述。将由爬虫在官网爬取前述字段至本地，并导入数据库。
+
+- 每篇Part的各种描述信息均无法更改。但每个用户都可以针对每个Part上传实验经验(Experiences)，用户可以修改自己上传的Experiences，无需版本控制。
+
+- 初始数据库中含有igem官网的Part所含有的实验经验。将由爬虫在官网爬取经验，转换为markdown格式，与本Web系统中用户上传的实验经验一起存于数据库。
+
+- 多个用户对一个Part的多篇Experience以标题形式附在Part之后。
+
+- 每篇Experience附有Issue板块，设计类似论坛。
+
+  目前考虑：一篇Experience末尾可以有多个Post(回复)，每条Post末尾可有Comment。
+# 旧设计
 ## 模块间联系
 
 ![relation_graph](http://home.ustc.edu.cn/~wscwdy/Selection_052.png)
@@ -181,22 +200,6 @@
 
 ## APIs
 
-### POST /api/forum/new_thread/
-
-#### Input
-
-```json
-{
-    title*: String,
-    content*: String,
-}
-```
-
-#### Output
-
-- 403: 未登录
-- 200 -> `String = 'OK'`
-
 ### \<API\> /api/forum/threads/thread\<id\>
 
 #### Notes
@@ -262,6 +265,10 @@
 
 > 有两种list操作。显示自己的邀请和显示别人对自己发的邀请。
 
+### \<API/> /api/forum/parts
+
+
+
 ### function-based APIs
 
 - /api/forum/exit\_studio
@@ -303,7 +310,7 @@
 
   后端检查数据有效性，即检查是否确实存在一个invitation对象，邀请user\_id进入id为studio\_id的工作室，如果为真，则调用内部函数add\_to\_studio
 
-## Internal methods
+## Internal functions
 
 - add\_to\_studio(user, studio)
 
@@ -316,6 +323,8 @@
 - update\_doc(commit\_obj, part)
 
   同意更新时直接调用，将part对应的描述文档替换为commit\_obj
+
+- add\_file\_to\_article
 
 参数未多想。
 
