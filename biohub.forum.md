@@ -3,7 +3,7 @@
 ## 对Part设计的更改
 - 去掉创建者owner字段，因为Part不再由用户创建，而是本身存在于论坛。
 
-- 扩充Part表的字段。包括名称，设计者，组名，描述文字，Ruler信息，Assemly Compability，Category，Parameters以及gb文件(先爬取整个文件之后再在本地提取有用部分，如Ruler信息)。
+- 扩充Part表的字段。包括名称，设计者，组名，描述文字，Ruler信息，Assemly Compability，Category，Parameters以及评分。
 
 - 初始数据库中含有igem官网的Part的描述。将由爬虫在官网爬取前述字段至本地，并导入数据库。
 
