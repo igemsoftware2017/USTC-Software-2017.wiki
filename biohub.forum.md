@@ -89,6 +89,10 @@
       - **DateTime** pub_time   发布时间
       - **Bool** is_visible   是否能够被除了作者之外的人看到
       - **Bool** is_sticky   是否置顶
+      - **Foreign Key** brick   指向Brick的外键
+      - **Foreign Key** studio    所属的工作室，指向Studio的外键
+
+       **注意：brick、studio二者必须有一个而且只能有一个有值。因为一个thread可以是隶属工作室在工作室内的，也可以是在brick下的类似issues的讨论。**
 
     - Post
       - **Foreign Key** thread  指向thread的外键
@@ -200,7 +204,23 @@
 
 ## APIs
 
-### \<API\> /api/forum/threads/thread\<id\>
+### POST /api/forum/new_thread/
+
+#### Input
+
+```json
+{
+    title*: String,
+    content*: String,
+}
+```
+
+#### Output
+
+- 403: 未登录
+- 200 -> `String = 'OK'`
+
+### \<API\> /api/forum/threads/\<thread\_id\>
 
 #### Notes
 
@@ -271,9 +291,9 @@
 
 ### function-based APIs
 
-- /api/forum/exit\_studio
+- /api/forum/quit\_studio
 
-  退出工作室，对应函数exit\_studio
+  退出工作室，对应函数quit\_studio
 
 - /api/forum/invite\_to\_studio
 
