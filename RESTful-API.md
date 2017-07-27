@@ -66,6 +66,16 @@ alias of String.
 }
 ```
 
+#### type File
+
+```javascript
+{
+    id?: Number, // 不入库文件无此字段
+    file: URL,
+    mime_type: String
+}
+```
+
 # API
 
 使用 JSON 交换数据。默认当输入有错误时，返回 Status Code 400 和详细错误信息。
@@ -83,6 +93,30 @@ alias of String.
 
  + 对获取单个对象的操作使用 filters 时，可能会导致 404。
  + 筛选 `Boolean` 域时，传入字符串 `True` 或 `False`。
+
+### POST /files/upload/
+
+上传文件。需以 `multipart/form-data` 的形式提交，文件的字段名为 `file`。
+
+可选 URL 参数 `store_db`，若设置则表明此文件为需存入数据库的文件。
+
+示例表单：
+
+```html
+<!--入库-->
+<form action="/files/upload/?store_db=1" method="post" enctype="multipart/form-data">
+    <input type="file" name="file">
+</form>
+<!--不入库-->
+<form action="/files/upload/" method="post" enctype="multipart/form-data">
+    <input type="file" name="file">
+</form>
+```
+
+#### Output
+
+ + 403: 未登录
+ + 200 -> `File`
 
 ### POST /api/users/register/
 
