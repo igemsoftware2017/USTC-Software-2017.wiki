@@ -5,17 +5,28 @@
 
 - 扩充Part表的字段。包括名称，设计者，组名，描述文字，Ruler信息，Assemly Compability，Category，Parameters以及评分。
 
-- 初始数据库中含有igem官网的Part的描述。将由爬虫在官网爬取前述字段至本地，并导入数据库。
+- 初始数据库中**不含有任何**igem官网的Part的描述条目。
 
-- 每篇Part的各种描述信息均无法更改。但每个用户都可以针对每个Part上传实验经验(Experiences)，用户可以修改自己上传的Experiences，无需版本控制。
+- 前端设计“发起讨论”的按钮，在数据库没有该Part条目时显现。用户点击该按钮时，将该Part的描述以及实验经验(Experiences)从官网爬取至数据库。Experiences由后端从HTML转换为markdown格式。
 
-- 初始数据库中含有igem官网的Part所含有的实验经验。将由爬虫在官网爬取经验，转换为markdown格式，与本Web系统中用户上传的实验经验一起存于数据库。
+- 每篇Part的各种描述信息均无法更改。但每个用户都可以针对每个Part上传自己的Experience，用户可以修改自己上传的Experience，无需版本控制。外来的和本站用户的Experiences一起存于数据库。
 
-- 多个用户对一个Part的多篇Experience以标题形式附在Part之后。
+- 多个用户对一个Part的多篇Experience以标题形式附在Part之后。(类似豆瓣影评)
+
+- 每篇Experience有5星评分。
 
 - 每篇Experience附有Issue板块，设计类似论坛。
 
-  目前考虑：一篇Experience末尾可以有多个Post(回复)，每条Post末尾可有Comment。
+  只有一级评论(Comment对象)，评论可以被点赞。
+# 细节更改
+
+**Brick**
+
+- 去除owner
+- 若该Brick为Device：其所有subpart合为一字符串("J45993,B0032,J45014,B0010,B0012")。不用再区分内部subpart和外部subpart。因为所有的subpart是否存在于本站，均可以由“发起讨论”这套逻辑来管理。
+
+
+
 # 旧设计
 ## 模块间联系
 
