@@ -204,7 +204,7 @@ alias of String.
 
  + 200 -> `List<String>`: 分类列表
 
-### GET /api/notices/categories_detail/
+### GET /api/notices/stats/
 
 ##### Output
 
