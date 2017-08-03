@@ -197,7 +197,7 @@ alias of String.
 
  + 200 -> `Page<User>`
 
-### GET /api/users/(<id>|me)/
+### GET /api/users/(\<id\>|me)/
 
 获取用户信息。
 
@@ -216,7 +216,7 @@ alias of String.
  + 403：未登录
  + 200 -> `User`
 
-### GET /api/users/(<id>|me)/followers/
+### GET /api/users/(\<id\>|me)/followers/
 
 获取粉丝列表。
 
@@ -225,7 +225,7 @@ alias of String.
  + 403：未登录
  + 200 -> `Page<User>`
 
-### GET /api/users/(<id>|me)/following/
+### GET /api/users/(\<id\>|me)/following/
 
 获取关注者列表。
 
@@ -234,7 +234,7 @@ alias of String.
  + 403：未登录
  + 200 -> `Page<User>`
 
-### POST /api/users/<id>/follow/
+### POST /api/users/\<id\>/follow/
 
 关注一个人。关注自己或已关注时静默失败。
 
@@ -242,7 +242,7 @@ alias of String.
 
  + 200 -> `'OK'`
 
-### POST /api/users/<id>/unfollow/
+### POST /api/users/\<id\>/unfollow/
 
 取消关注一个人。静默失败同上。
 
