@@ -1,8 +1,8 @@
-## models
+# models
 
-### User
+## User
 
-#### 描述
+### 描述
 
 自定义用户模型，继承自 `django.contrib.auth.base_user.AbstractUser`，替代了 `django.contrib.auth.models.User`。
 
@@ -14,7 +14,7 @@ from django.conf import settings
 user_field = models.ForeignKey(settings.AUTH_USER_MODEL)
 ```
 
-#### 字段
+### 字段
 
 继承自 `AbstractUser`：
 
@@ -36,7 +36,18 @@ user_field = models.ForeignKey(settings.AUTH_USER_MODEL)
  + `avatar_url`：头像 URL
  + `education`：教育信息
  + `major`：专业信息
+ + `followers`：粉丝
 
-#### 实例属性
+### 实例属性
 
- + `api_url`：返回 RESTful API 中指向此对象的 URL
+#### .api_url
+
+返回 RESTful API 中指向此对象的 URL
+
+#### .follow(target_user)
+
+关注一个用户。
+
+#### .unfollow(target_user)
+
+取消对一个用户的关注。

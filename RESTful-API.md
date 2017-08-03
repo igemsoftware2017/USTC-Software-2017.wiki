@@ -118,7 +118,11 @@ alias of String.
  + 403: 未登录
  + 200 -> `File`
 
+------
+
 ### POST /api/users/register/
+
+用户注册。
 
 ##### Input
 
@@ -137,6 +141,8 @@ alias of String.
 
 ### POST /api/users/login/
 
+用户登录。
+
 ##### Input
 
 ```javascript
@@ -152,6 +158,8 @@ alias of String.
  + 200 -> `User`
 
 ### GET /api/users/logout/
+
+用户登出。
 
 ##### Output
 
@@ -175,11 +183,9 @@ alias of String.
  + 403: 未登录
  + 200 -> `String = 'OK'`
 
-### API\<User\> /api/users/
+### GET /api/users/
 
-##### Notes
-
-`<id>` 可用 字符串 `me` 替换，以访问当前登录用户的信息。若未登录，返回 404。
+获取用户列表。
 
 ##### Filters
 
@@ -187,16 +193,64 @@ alias of String.
  + `first_name`
  + `last_name`
 
-##### Operations
+##### Output
 
- + `list`
- + `retrieve`
- + `update`
- + `patch`
+ + 200 -> `Page<User>`
 
-##### Notes
+### GET /api/users/(<id>|me)/
 
-自己只能更新自己。
+获取用户信息。
+
+##### Output
+
+ + 404
+ + 403: 未登录
+ + 200 -> `User`
+
+### PATCH /api/users/me/
+
+修改自己的用户信息。
+
+##### Output
+
+ + 403：未登录
+ + 200 -> `User`
+
+### GET /api/users/(<id>|me)/followers/
+
+获取粉丝列表。
+
+##### Output
+
+ + 403：未登录
+ + 200 -> `Page<User>`
+
+### GET /api/users/(<id>|me)/following/
+
+获取关注者列表。
+
+##### Output
+
+ + 403：未登录
+ + 200 -> `Page<User>`
+
+### POST /api/users/<id>/follow/
+
+关注一个人。关注自己或已关注时静默失败。
+
+##### Output
+
+ + 200 -> `'OK'`
+
+### POST /api/users/<id>/unfollow/
+
+取消关注一个人。静默失败同上。
+
+##### Output
+
+ + 200 -> `'OK'`
+
+------
 
 ### GET /api/notices/categories/
 
