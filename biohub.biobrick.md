@@ -11,6 +11,7 @@ serializer.data的fields:
 * sequence: DNA序列
 * short_desc: 短描述
 * description: 长描述，虽然有些biobrick的description比short_desc还短
+* uses: 使用数
 * urlset: 一个字典，包含三个keys: part, related_parts与gb_download。其中urlset['part']是biobrick在parts.igem.org官网的url。
 * highlighted: 一个列表。在要求高亮的时候会包含一个字符串，表示高亮后的内容。
 
@@ -39,7 +40,7 @@ method: get
 
 ### retrieve
 
-功能: 通过pk（即part_id）检索某个biobrick
+功能: 通过pk（即part_id）检索某个biobrick，似乎更没有什么用的功能。
 
 url: /api/biobrick/<pk>/
 
@@ -47,11 +48,9 @@ register name: api:biobrick:biobrick-detail
 
 method: get
 
-参数: 似乎没参数
+参数: 没参数
 
-**********
-返回格式: 其实我也不知道……不想查了，明天再写
-**********
+返回格式: 同serializer
 
 ### search
 
@@ -70,7 +69,7 @@ method: get
 
 参数:
 * order: 可选。默认为按照相关度排序。可选值为'part_name'与'-uses'
-* q: 在short_desc与description中查询
+* q: 在short_desc与description中查询，支持高级查询语法
 * part_name
 * sequence
 * highlight: 可选。如果提供该变量，无论值为什么都会进行高亮
