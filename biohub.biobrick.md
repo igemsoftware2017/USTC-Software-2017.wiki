@@ -58,6 +58,7 @@ method: get
 * 可以对part_name、sequence进行严格搜索
 * 可以对short_desc与description进行模糊搜索，并支持效果并不好的高亮
 * 可以给定显示顺序
+* 可以给出拼写建议
 
 后端实现: 使用haystack框架与elasticsearch后端。原本使用whoosh，但whoosh太慢。后期可能会尝试其他后端
 
