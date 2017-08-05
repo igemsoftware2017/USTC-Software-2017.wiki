@@ -76,7 +76,3 @@ method: get
 * highlight: 可选。如果提供该变量，无论值为什么都会进行高亮
 
 返回格式: 类似list。唯一区别在于如果q拼写错误，response.data中会有suggestion域，推荐正确的拼写
-
-## Biocircuit
-
-还没做好。
