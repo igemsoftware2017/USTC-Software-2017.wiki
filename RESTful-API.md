@@ -42,15 +42,12 @@ alias of String.
     id!: Number,
     last_login!: DateTime | null,
     username: String,
-    is_superuser!: Boolean,
-    first_name: String,
-    last_name: String,
     email: Email,
-    date_joined!: DateTime,
     description: String,
-    avatar_url: URL,
-    education: String,
-    major: String
+    avatar_url!: URL,
+    address: String,
+    site_url: URL,
+    description: String
 }
 ```
 
@@ -166,6 +163,21 @@ alias of String.
  + 403: 未登录
  + 200 -> `String = 'OK'`
 
+### POST /api/users/upload_avatar/
+
+### Input
+
+`multipart/form-data`
+
+`file` 域为文件。
+
+### Output
+
+ + 403：未登录
+ + 400：`file` 域缺失
+ + 200 -> `String`：头像的 URL
+
+
 ### POST /api/users/change_password/
 
 ##### Input
@@ -197,7 +209,7 @@ alias of String.
 
  + 200 -> `Page<User>`
 
-### GET /api/users/(\<id\>|me)/
+### GET /api/users/(\<id\>|me|n:\<username\>)/
 
 获取用户信息。
 
@@ -216,7 +228,7 @@ alias of String.
  + 403：未登录
  + 200 -> `User`
 
-### GET /api/users/(\<id\>|me)/followers/
+### GET /api/users/(\<id\>|me|n:\<username\>)/followers/
 
 获取粉丝列表。
 
@@ -225,7 +237,7 @@ alias of String.
  + 403：未登录
  + 200 -> `Page<User>`
 
-### GET /api/users/(\<id\>|me)/following/
+### GET /api/users/(\<id\>|me|n:\<username\>)/following/
 
 获取关注者列表。
 
@@ -234,7 +246,7 @@ alias of String.
  + 403：未登录
  + 200 -> `Page<User>`
 
-### POST /api/users/\<id\>/follow/
+### POST /api/users/(\<id\>|n:\<username\>)/follow/
 
 关注一个人。关注自己或已关注时静默失败。
 
@@ -242,7 +254,7 @@ alias of String.
 
  + 200 -> `'OK'`
 
-### POST /api/users/\<id\>/unfollow/
+### POST /api/users/(\<id\>|n:\<username\>)/unfollow/
 
 取消关注一个人。静默失败同上。
 
