@@ -14,3 +14,5 @@
  + `TIMEZONE`：时区，默认为 `'UTC'`
  + `UPLOAD_DIR`：上传文件的储存位置（绝对路径），默认为 `<tmp_dir>/biohub`，`<tmp_dir>` 为系统的临时文件夹
  + `REDIS_URI`：redis 的连接 URI，形如 `redis://:<password>@127.0.0.1:6379`
+ + `MAX_TASKS`: 最多可以同时执行的任务数目，默认为 `5 * 你的 CPU 数`
+ + `TASK_MAX_TIMEOUT`：最大超时秒数，默认为 `180`
