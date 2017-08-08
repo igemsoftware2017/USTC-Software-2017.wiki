@@ -56,6 +56,10 @@ class Article(models.Model):
         b.broadcast('created!') # 发给所有用户
 ```
 
+# 流程
+
+![](./websockets/flow.png)
+
 # References
 
 ### class Message
