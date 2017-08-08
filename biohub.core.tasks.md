@@ -73,13 +73,14 @@ print(get_status(task_id))
 class BadTask(Task):
 
     def run(self):
-        while True:
-            # Do something
+        time.sleep(10)
+        # Do something
 
 class GoodTask(Task):
 
     def run(self):
-        while True:
+        for _ in range(10):
+            time.sleep(1)
             self.check_interrupt()
             # Do something
 
