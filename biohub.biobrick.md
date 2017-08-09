@@ -1,10 +1,10 @@
-## Biobrick Restful API
+# Biobrick Restful API
 
 register name: api:biobrick
 
 __Note__: Biobrick只读，不可更改。如果需要加入更改功能以后再说。
 
-### serializer
+## serializer
 
 serializer.data的fields:
 * part_name
@@ -16,7 +16,7 @@ serializer.data的fields:
 * highlighted: 一个列表。在要求高亮的时候会包含一个字符串，表示高亮后的内容。
 
 
-### list
+## list
 
 功能: 列出已有的biobricks。不知道这个功能有什么用，不想要可以去除。
 
@@ -38,7 +38,7 @@ method: get
 
 }
 
-### retrieve
+## retrieve
 
 功能: 通过pk（即part_id）检索某个biobrick，似乎更没有什么用的功能。
 
@@ -52,22 +52,21 @@ method: get
 
 返回格式: 同serializer
 
-### search
+## search
 
-**依赖与安装**
+### 依赖与安装
 
 为了实现各种功能并减小数据库的负担，search使用elasticsearch后端，将大量数据存储为index以提供搜索服务。
 
 search只有在正确安装elasticsearch的情况下才可以使用。elasticsearch要求<=2.x（3.x不被支持）。推荐按照elasticsearch官网方式安装。
 
-安装elasticsearch之后，需要在http://127.0.0.1:9200/运行elasticsearch。这也是elasticsearch的默认端口。由于elasticsearch运行端口自由度很高，将来可以考虑将程序内elasticsearch端口设置作为可自定义的设置项。
+安装elasticsearch之后，需要在http://127.0.0.1:9200/ 运行elasticsearch。这也是elasticsearch的默认端口。由于elasticsearch运行端口自由度很高，将来可以考虑将程序内elasticsearch端口设置作为可自定义的设置项。
 
 为了搜索，需要建立索引。命令为`python manage.py update_index`。在我的电脑上大概需要5min。
 
 我没有经过非常精确的测试，但是感觉上看搜索一次大概1~3s。
 
-
-功能: 搜索。
+### 功能: 。
 * 可以对part_name、sequence进行严格搜索
 * 可以对short_desc与description进行模糊搜索，并支持效果并不好的高亮
 * 可以给定显示顺序
