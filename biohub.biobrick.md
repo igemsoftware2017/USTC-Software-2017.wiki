@@ -54,6 +54,19 @@ method: get
 
 ### search
 
+**依赖与安装**
+
+为了实现各种功能并减小数据库的负担，search使用elasticsearch后端，将大量数据存储为index以提供搜索服务。
+
+search只有在正确安装elasticsearch的情况下才可以使用。elasticsearch要求<=2.x（3.x不被支持）。推荐按照elasticsearch官网方式安装。
+
+安装elasticsearch之后，需要在http://127.0.0.1:9200/运行elasticsearch。这也是elasticsearch的默认端口。由于elasticsearch运行端口自由度很高，将来可以考虑将程序内elasticsearch端口设置作为可自定义的设置项。
+
+为了搜索，需要建立索引。命令为`python manage.py update_index`。在我的电脑上大概需要5min。
+
+我没有经过非常精确的测试，但是感觉上看搜索一次大概1~3s。
+
+
 功能: 搜索。
 * 可以对part_name、sequence进行严格搜索
 * 可以对short_desc与description进行模糊搜索，并支持效果并不好的高亮
