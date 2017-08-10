@@ -25,6 +25,288 @@
 - 去除owner
 - 若该Brick为Device：其所有subpart合为一字符串("J45993,B0032,J45014,B0010,B0012")。不用再区分内部subpart和外部subpart。因为所有的subpart是否存在于本站，均可以由“发起讨论”这套逻辑来管理。
 
+# Data Types and APIs
+
+## Data Types
+
+**type Experience**
+
+```javascript
+{
+    api_url!: URL,
+    content!: URL, // 指向Article的detail-view的api url
+    author!: //如果为null则表示作者来自iGEM官网，非空则表示是本站作者
+    {
+        id: Number,
+        username: String
+    },
+    content_data: Article,
+    brick!: URL, //指向该Experience所属Brick的detail-view的api url
+    brick_id: Number,
+    title: String, //可为空
+    author_name: String, 
+    update_time!: DateTime,
+    rate_score!: Float,
+    rate_num!: Number,
+    rate_users!:
+    {
+        id: Number,
+        username: String,
+    }
+
+}
+```
+
+**type Brick**
+
+```javascript
+{
+    api_url!: URL, //指向自身的URL
+    document!: URL, //指向Article的detail-view的api url
+    star_users!:
+    [
+        {
+        id: Number,
+        username: String
+        }
+    ]
+    watch_users!:
+    [
+        {
+        id: Number,
+        username: String
+        }
+    ]
+    experience_set!:
+    [
+        URL //experience detail-view的api url
+    ]
+    seqFeatures!:
+    [
+        URL //seqFeature detail-view的api url
+    ]
+    name!: String,
+    designer!: String,
+    group_name!: String,
+    part_type!: String,
+    nickname!: String,
+    part_status!: String,
+    sample_status!: String,
+    experience_status!: String,
+    use_num!: Number,
+    twin_num!: Number,
+    assembly_compatibility!: String, //eg: "[true,true,true,true,true,false]" 分别对应官网上从左到右的五个方块
+    parameters!: String,
+    categories!: String,
+    sequence_a!: String,
+    sequence_b!: String,
+    sub_parts!: String, //若为''则代表无sub_parts
+}
+```
+
+**type Article**
+
+可作为part页面的document，也可作为用户的一篇experience。
+
+```json
+{
+    file_ids: [Number], //根据文件是否要入库，选填
+    text: String //markdown文本
+}
+```
+
+**type Post**
+
+experience下的评论。
+
+```javascript
+{
+    id!: Number,
+    author!:
+    {
+        id: String,
+        username: String
+    }
+    experience_id: Number, //只写，不会发送至前端
+    experience!: URL //该Post所在的experience的detail-view api url
+    content: String,
+    update_time!: DateTime,
+    pub_time!: DateTime,
+    up_vote_num!: String,
+}
+```
+
+**type SeqFeature**
+
+即官网Brick页面Sequence and Feature内，绘制每个“Ruler”所需的数据。
+
+```javascript
+{
+    brick!: URL, //拥有该feature的brick detail-view 的 api url
+    feature_type!: String,
+    start_loc!: Number,
+    end_loc!: Number,
+    name!: String,
+    reserve!: Boolean
+}
+```
+
+## API
+
+### API\<post\> /api/forum/posts
+
+**Filters**
+
+- `author` 值为用户名，将queryset限定为author指定的用户所发出的
+
+**Operations**
+
+- `list`
+- `create` 需要登录
+- `retrieve`
+- `update` 只能对用户自己的post操作
+- `patch` 只能对用户自己的post操作
+- `delete` 只能对用户自己的post操作
+
+### /api/forum/posts/\<post\_id\>/up_vote
+
+对id为post\_id的post点赞。需要登录。
+
+**Output**
+
+- 200.成功
+- 400.失败(如给自己点赞、当前用户已投票)
+
+### /api/forum/posts/\<post\_id\>/cancel\_up\_vote
+
+对id为post\_id的post取消点赞。需要登录。
+
+**Output**
+
+- 200.成功
+- 400.失败(自己之前没有投过)
+
+### /api/forum/experiences/\<experience\_id\>/posts/
+
+获取id为experience\_id的某篇experience下的所有posts。
+
+**Filters**
+
+- `author `值为用户名，将queryset限定为author指定的用户所发出的
+
+**Output**
+
+`Page<Post>` 
+
+### API\<experience\> /api/forum/experiences
+
+**Filters**
+
+- `author` 值为用户名，将queryset限定为author指定的用户所发出的
+
+**Operations**
+
+- `list`
+
+  **Filters**
+
+  - `short` 
+
+    为`true`时，只返回每条experience的id, title, author_name, api\_url。
+
+    为`false`时，返回experience的全部内容。
+
+- `create` 需要登录
+
+- `retrieve`
+
+- `update` 只能对用户自己的experience操作
+
+- `patch` 只能对用户自己的experience操作
+
+- `delete` 只能对用户自己的experience操作
+
+### /api/forum/experiences/\<experience\_id\>/rate
+
+为id为experience\_id的experience打分。
+
+**Output**
+
+400: Bad request
+
+200: OK
+
+### /api/forum/bricks/\<brick\_id\>/experiences/
+
+获取id为brick\_id的某篇brick下的experiences列表。
+
+**Filters**
+
+- `author` 值为用户名，将queryset限定为author指定的用户所发出的
+
+- `short` 
+
+  为`true`时，只返回每条experience的id, title, author_name, api\_url。
+
+  为`false`时，返回experience的全部内容。
+
+**Output**
+
+`Page<experience>`
+
+### API \<Bricks\> 
+
+**Filters**
+
+- `name` 对应按关键字搜索Brick的功能。将过滤出名称以name开头的Brick组成的queryset。
+
+  **注**：`name`不包含`BBa_`。
+
+**Operations**
+
+- `list`
+- `retrieve`
+
+### /api/forum/bricks/\<brick\_name\>/
+
+从iGEM官网上爬取名称为brick\_name的Brick数据，保存至数据库，并返回Brick内容。
+
+若该Brick已在数据库存在，则直接返回Brick内容，行为和\<Bricks\>的`retrieve`一样。
+
+此条API与Bricks的retrieve形式上相同。retrieve末尾是`id`，而此条末尾是`brick_name`，如`I6101`。
+
+**Output**
+
+200 -> `Brick`
+
+400 -> 官网不存在该Brick
+
+500 -> 爬取过程中出错
+
+
+
+### API \<Article\> /api/articles/
+
+**Filters**
+
+无
+
+**Operations**
+
+`retrieve`
+
+### API \<Sequence Features\> /api/seq\_features/
+
+**Filters**
+
+无
+
+**Operations**
+
+`retrieve`
+
+
+
 
 
 # 旧设计
