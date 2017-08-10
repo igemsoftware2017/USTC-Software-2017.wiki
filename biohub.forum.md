@@ -168,6 +168,56 @@ experience下的评论。
 - `patch` 只能对用户自己的post操作
 - `delete` 只能对用户自己的post操作
 
+以下为测试中的`list`方法返回的response内容供参考：
+
+```json
+{
+    "count": 3,
+    "next": null,
+    "previous": null,
+    "results": [
+        {
+            "id": 43,
+            "experience": "http://testserver/api/forum/experiences/16/",
+            "content": "15210",
+            "up_vote_num": 0,
+            "update_time": "2017-08-09T05:13:30.126143Z",
+            "pub_time": "2017-08-09T05:13:30.126633Z",
+            "author": {
+                "id": 31,
+                "username": "abc"
+            }
+        },
+        {
+            "id": 44,
+            "experience": "http://testserver/api/forum/experiences/16/",
+            "content": "777777",
+            "up_vote_num": 0,
+            "update_time": "2017-08-09T05:13:30.136942Z",
+            "pub_time": "2017-08-09T05:13:30.137420Z",
+            "author": {
+                "id": 32,
+                "username": "fff"
+            }
+        },
+        {
+            "id": 45,
+            "experience": "http://testserver/api/forum/experiences/16/",
+            "content": "test_test_test",
+            "up_vote_num": 0,
+            "update_time": "2017-08-09T05:13:30.737706Z",
+            "pub_time": "2017-08-09T05:13:30.737836Z",
+            "author": {
+                "id": 31,
+                "username": "abc"
+            }
+        }
+    ]
+}
+```
+
+
+
 ### /api/forum/posts/\<post\_id\>/up_vote
 
 对id为post\_id的post点赞。需要登录。
@@ -226,6 +276,38 @@ experience下的评论。
 
 - `delete` 只能对用户自己的experience操作
 
+以下为测试中`retrieve`方法返回的response内容供参考：
+
+```json
+{
+    "id": 21,
+    "api_url": "http://testserver/api/forum/experiences/21/",
+    "content": "http://testserver/api/forum/articles/22/",
+    "author": {
+        "id": 32,
+        "username": "abc"
+    },
+    "rate_users": [
+        {
+            "id": 33,
+            "username": "fff"
+        },
+        {
+            "id": 34,
+            "username": "bbb"
+        }
+    ],
+    "brick": "http://testserver/api/forum/bricks/18/",
+    "title": "hhh",
+    "author_name": "",
+    "pub_time": "2017-08-10",
+    "rate_score": "3.5",
+    "rate_num": 2
+}
+```
+
+
+
 ### /api/forum/experiences/\<experience\_id\>/rate
 
 为id为experience\_id的experience打分。
@@ -254,7 +336,7 @@ experience下的评论。
 
 `Page<experience>`
 
-### API \<Bricks\> 
+### API \<Bricks\> /api/forum/bricks
 
 **Filters**
 
@@ -267,13 +349,66 @@ experience下的评论。
 - `list`
 - `retrieve`
 
+以下是测试中`retrieve`方法返回的response内容供参考：
+
+```json
+{
+            "id": 75,
+            "api_url": "http://testserver/api/forum/bricks/75/",
+            "document": "http://testserver/api/forum/articles/67/",
+            "star_users": [
+                {
+                    "id": 63,
+                    "username": "abc"
+                }
+            ],
+            "watch_users": [],
+            "experience_set": [
+                "http://testserver/api/forum/experiences/48/",
+                "http://testserver/api/forum/experiences/49/"
+            ],
+            "seqFeatures": [
+                "http://testserver/api/forum/seq_features/108/",
+                "http://testserver/api/forum/seq_features/109/",
+                "http://testserver/api/forum/seq_features/110/",
+                "http://testserver/api/forum/seq_features/111/",
+                "http://testserver/api/forum/seq_features/112/",
+                "http://testserver/api/forum/seq_features/113/",
+                "http://testserver/api/forum/seq_features/114/",
+                "http://testserver/api/forum/seq_features/115/",
+                "http://testserver/api/forum/seq_features/116/",
+                "http://testserver/api/forum/seq_features/117/"
+            ],
+            "name": "E0240",
+            "designer": "Jennifer Braff",
+            "group_name": "Antiquity",
+            "part_type": "Reporter",
+            "nickname": "GFP report",
+            "part_status": "Released HQ 2013",
+            "sample_status": "Sample In stock",
+            "experience_status": "1 Registry Star",
+            "use_num": 256,
+            "twin_num": 2,
+            "assembly_compatibility": "[true, true, true, true, true, false]",
+            "parameters": "[[\"emission\", \"Green\"], [\"excitation\", \"\"], [\"tag\", \"None\"]]",
+            "categories": "//classic/reporter/ret\n//plasmid/measurement",
+            "sequence_a": "tcacacaggaaa...",
+            "sequence_b": "agtgtgtccttt...",
+            "sub_parts": "B0032,E0040,B0010,B0012"
+        }
+```
+
+
+
 ### /api/forum/bricks/\<brick\_name\>/
 
 从iGEM官网上爬取名称为brick\_name的Brick数据，保存至数据库，并返回Brick内容。
 
-若该Brick已在数据库存在，则直接返回Brick内容，行为和\<Bricks\>的`retrieve`一样。
+若该Brick已在数据库存在，则直接返回Brick内容，此时行为和\<Bricks\>的`retrieve`一样。
 
-此条API与Bricks的retrieve形式上相同。retrieve末尾是`id`，而此条末尾是`brick_name`，如`I6101`。
+> 此条API与Bricks的retrieve形式上相同。retrieve末尾是`id`，而此条末尾是`brick_name`，如`I6101`。
+>
+> 但retrieve在未找到时只会返回404，而此条API在数据库找不到时会爬取。
 
 **Output**
 
@@ -304,6 +439,20 @@ experience下的评论。
 **Operations**
 
 `retrieve`
+
+以下是测试中`retrieve`方法返回的response内容供参考：
+
+```json
+{
+    "id": 2,
+    "brick": "http://testserver/api/forum/bricks/2/",
+    "feature_type": "brick",
+    "start_loc": 166,
+    "end_loc": 963,
+    "name": "F1610",
+    "reserve": false
+}
+```
 
 
 
