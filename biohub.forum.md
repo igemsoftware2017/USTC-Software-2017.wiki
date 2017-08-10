@@ -1,30 +1,3 @@
-# 更改
-- 去掉工作室
-## 对Part设计的更改
-- 去掉创建者owner字段，因为Part不再由用户创建，而是本身存在于论坛。
-
-- 扩充Part表的字段。包括名称，设计者，组名，描述文字，Ruler信息，Assemly Compability，Category，Parameters以及评分。
-
-- 初始数据库中**不含有任何**igem官网的Part的描述条目。
-
-- 前端设计“发起讨论”的按钮，在数据库没有该Part条目时显现。用户点击该按钮时，将该Part的描述以及实验经验(Experiences)从官网爬取至数据库。Experiences由后端从HTML转换为markdown格式。
-
-- 每篇Part的各种描述信息均无法更改。但每个用户都可以针对每个Part上传自己的Experience，用户可以修改自己上传的Experience，无需版本控制。外来的和本站用户的Experiences一起存于数据库。
-
-- 多个用户对一个Part的多篇Experience以标题形式附在Part之后。(类似豆瓣影评)
-
-- 每篇Experience有5星评分。
-
-- 每篇Experience附有Issue板块，设计类似论坛。
-
-  只有一级评论(Comment对象)，评论可以被点赞。
-# 细节更改
-
-**Brick**
-
-- 去除owner
-- 若该Brick为Device：其所有subpart合为一字符串("J45993,B0032,J45014,B0010,B0012")。不用再区分内部subpart和外部subpart。因为所有的subpart是否存在于本站，均可以由“发起讨论”这套逻辑来管理。
-
 # Data Types and APIs
 
 ## Data Types
@@ -455,7 +428,32 @@ experience下的评论。
 ```
 
 
+# 更改
+- 去掉工作室
+## 对Part设计的更改
+- 去掉创建者owner字段，因为Part不再由用户创建，而是本身存在于论坛。
 
+- 扩充Part表的字段。包括名称，设计者，组名，描述文字，Ruler信息，Assemly Compability，Category，Parameters以及评分。
+
+- 初始数据库中**不含有任何**igem官网的Part的描述条目。
+
+- 前端设计“发起讨论”的按钮，在数据库没有该Part条目时显现。用户点击该按钮时，将该Part的描述以及实验经验(Experiences)从官网爬取至数据库。Experiences由后端从HTML转换为markdown格式。
+
+- 每篇Part的各种描述信息均无法更改。但每个用户都可以针对每个Part上传自己的Experience，用户可以修改自己上传的Experience，无需版本控制。外来的和本站用户的Experiences一起存于数据库。
+
+- 多个用户对一个Part的多篇Experience以标题形式附在Part之后。(类似豆瓣影评)
+
+- 每篇Experience有5星评分。
+
+- 每篇Experience附有Issue板块，设计类似论坛。
+
+  只有一级评论(Comment对象)，评论可以被点赞。
+# 细节更改
+
+**Brick**
+
+- 去除owner
+- 若该Brick为Device：其所有subpart合为一字符串("J45993,B0032,J45014,B0010,B0012")。不用再区分内部subpart和外部subpart。因为所有的subpart是否存在于本站，均可以由“发起讨论”这套逻辑来管理。
 
 
 # 旧设计
