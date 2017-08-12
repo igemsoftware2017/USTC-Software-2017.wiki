@@ -7,7 +7,7 @@
 
 python 依赖安装：
 
-```python
+```bash
 $ pip install -r requirements/abacus-server.txt
 ```
 
