@@ -79,6 +79,6 @@ $ pip install -r requirements/abacus-server.txt
  + `task_id`
  + `error=True`
 
-# 现存的 BUG
+# 现存的 BUG（已解决）
 
-使用 `Ctrl+C` 可以关闭服务器，但若此时仍有 ABACUS 任务在运行，可能会使相关的 java 进程成为“孤儿进程”（Orphan Process）滞留在内存中，需手动将其杀掉。此问题正在解决中。
+~~使用 `Ctrl+C` 可以关闭服务器，但若此时仍有 ABACUS 任务在运行，可能会使相关的 java 进程成为“孤儿进程”（Orphan Process）滞留在内存中，需手动将其杀掉。此问题正在解决中。~~
