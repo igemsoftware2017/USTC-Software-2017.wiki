@@ -68,7 +68,7 @@
     experience_status!: String,
     use_num!: Number,
     twin_num!: Number,
-    assembly_compatibility!: String, //eg: "[true,true,true,true,true,false]" 分别对应官网上从左到右的五个方块
+    assembly_compatibility!: String, //eg: "[true,true,true,true,true,false]" 分别对应官网上从左到右的六个方块
     parameters!: String,
     categories!: String,
     sequence_a!: String,
@@ -81,7 +81,7 @@
 
 可作为part页面的document，也可作为用户的一篇experience。
 
-```json
+```javascript
 {
     file_ids: [Number], //根据文件是否要入库，选填
     text: String //markdown文本
@@ -123,6 +123,26 @@ experience下的评论。
     reserve!: Boolean
 }
 ```
+
+**type Activity**
+
+用户动态。
+
+```javascript
+{
+    params!:{
+        user!: String,
+        expLink?: URL,
+        partName!: String,
+        intro?: String,
+        score?: String,
+    },
+    type: String,
+    acttime: DateTime
+}
+```
+
+
 
 ## API
 
@@ -189,25 +209,6 @@ experience下的评论。
 }
 ```
 
-
-
-### /api/forum/posts/\<post\_id\>/up_vote
-
-对id为post\_id的post点赞。需要登录。
-
-**Output**
-
-- 200.成功
-- 400.失败(如给自己点赞、当前用户已投票)
-
-### /api/forum/posts/\<post\_id\>/cancel\_up\_vote
-
-对id为post\_id的post取消点赞。需要登录。
-
-**Output**
-
-- 200.成功
-- 400.失败(自己之前没有投过)
 
 ### /api/forum/experiences/\<experience\_id\>/posts/
 
@@ -279,17 +280,24 @@ experience下的评论。
 }
 ```
 
+### /api/forum/experiences/\<experience\_id\>/up_vote
 
-
-### /api/forum/experiences/\<experience\_id\>/rate
-
-为id为experience\_id的experience打分。
+对id为experience\_id的experience点赞。需要登录。
 
 **Output**
 
-400: Bad request
+- 200.成功
+- 400.失败(如给自己点赞、当前用户已投票)
 
-200: OK
+### /api/forum/experiences/\<experience\_id\>/cancel\_up\_vote
+
+对id为experience\_id的experience取消点赞。需要登录。
+
+**Output**
+
+- 200.成功
+- 400.失败(自己之前没有投过)
+
 
 ### /api/forum/bricks/\<brick\_id\>/experiences/
 
@@ -297,7 +305,7 @@ experience下的评论。
 
 **Filters**
 
-- `author` 值为用户名，将queryset限定为author指定的用户所发出的
+- `author` 值为用户名，将queryset限定为author指定的用户所发表的
 
 - `short` 
 
@@ -317,10 +325,35 @@ experience下的评论。
 
   **注**：`name`不包含`BBa_`。
 
+- `short` (仅对list方法)
+
+  为`true`时，只返回每个Brick的id, name, api\_url。
+
+  为`false`时，返回Brick的全部内容。
+
 **Operations**
 
 - `list`
+
+
 - `retrieve`
+
+`list`方法所返回的结果，相当于多个`retrieve`所返回的结果组成的列表，外加分页信息：
+
+```json
+{
+    "count": 3,
+    "next": null,
+    "previous": null,
+    "results": [
+        {    Brick1    },
+        {    Brick2    },
+        {    Brick3    },
+      ]
+}
+```
+
+
 
 以下是测试中`retrieve`方法返回的response内容供参考：
 
@@ -391,6 +424,59 @@ experience下的评论。
 
 500 -> 爬取过程中出错
 
+### /api/forum/bricks/\<brick\_id\>/rate
+
+为id为brick\_id的brick打分。
+
+**POST Data**
+
+```json
+{
+    'score': Number
+}
+```
+
+
+
+**Output**
+
+400 -> Bad request
+
+200 -> OK
+
+### /api/forum/bricks/\<brick\_id\>/watch
+
+关注某个Brick。
+
+**Output**
+
+200 -> `OK`
+
+400 -> `Fail`
+
+### /api/forum/bricks/\<brick\_id\>/cancel_watch
+
+取消关注某个Brick
+
+**Output**
+
+200 -> `OK`
+
+400 -> `Fail` (该用户之前未关注)
+
+### /api/forum/bricks/watched\_bricks/
+
+列出某用户所关注的Bricks。其**Output**与\<Brick\> API的`list`相同。
+
+**Filters**
+
+- `username` **必填**。 值为用户名，将queryset限定为author指定的用户所关注的Brick。
+
+- `short` 
+
+  为`true`时，只返回每个Brick的id, name, api\_url。
+
+  为`false`时，返回Brick的全部内容。
 
 
 ### API \<Article\> /api/articles/
@@ -427,8 +513,82 @@ experience下的评论。
 }
 ```
 
+### API \<Activity\> /api/activities/
+
+**Operations**
+
+`list`
+
+**Output**
+
+`Page<Activity>`
+
+以下为测试中`list`方法返回的包含五种动态类型的列表：
+
+```json
+{
+    "count": 5,
+    "next": null,
+    "previous": null,
+    "results": [
+        {
+            "params": {
+                "user": "abc",
+                "expLink": "/api/forum/experiences/121/",
+                "partName": "B0032",
+                "intro": ""
+            },
+            "type": "Experience",
+            "acttime": "2017-08-14T04:45:34.727102Z"
+        },
+        {
+            "params": {
+                "user": "abc",
+                "expLink": "/api/forum/bricks/56/",
+                "score": "2.9",
+                "partName": "B0032"
+            },
+            "type": "Rating",
+            "acttime": "2017-08-14T04:45:34.984775Z"
+        },
+        {
+            "params": {
+                "user": "abc",
+                "expLink": "/api/forum/experiences/121/",
+                "partName": "B0032",
+                "intro": ""
+            },
+            "type": "Comment",
+            "acttime": "2017-08-14T04:45:35.139352Z"
+        },
+        {
+            "params": {
+                "user": "another",
+                "expLink": "/api/forum/experiences/121/",
+                "partName": "B0032",
+                "intro": ""
+            },
+            "type": "Star",
+            "acttime": "2017-08-14T04:45:35.657219Z"
+        },
+        {
+            "params": {
+                "user": "another",
+                "partName": "B0032"
+            },
+            "type": "Watch",
+            "acttime": "2017-08-14T04:45:35.838033Z"
+        }
+    ]
+}
+```
+
+
+
+
 
 # 更改
+
 - 去掉工作室
 ## 对Part设计的更改
 - 去掉创建者owner字段，因为Part不再由用户创建，而是本身存在于论坛。
@@ -642,213 +802,4 @@ experience下的评论。
 
 
 
-## APIs
 
-### POST /api/forum/new_thread/
-
-#### Input
-
-```json
-{
-    title*: String,
-    content*: String,
-}
-```
-
-#### Output
-
-- 403: 未登录
-- 200 -> `String = 'OK'`
-
-### \<API\> /api/forum/threads/\<thread\_id\>
-
-#### Notes
-
-若未登录，返回404
-
-\<id\>可用`me`替换，以访问当前登录用户的信息。
-
-#### Filters
-
-> 典型用途：按标题或内容对thread进行搜索
-
-- title
-- content
-
-#### Operations
-
-- create
-
-
-- list
-
-  > list需要复写，加上过滤掉其他工作室的帖子
-  >
-  > 其他工作室的内容不应被看到
-
-- update
-
-  > 更新某个帖子，需要检查当前登入用户
-
-- retrieve
-
-  > 查看某个帖子
-
-- patch? 未必需要
-
-- delete
-
-  > 需要检查当前登入用户是否拥有这个帖子
-
-### \<API\> /api/forum/posts/\<post\_id>/
-
-- create
-
-  > 重写`create()`?
-
-### \<API\> /api/forum/comments/\<comment\_id\>
-
-### \<API\> /api/forum/invitations 
-
-/api/forum/invitations/listmine
-
-/api/forum/invitations/listothers
-
-将query\_set过滤成只含有与自己有关的邀请。
-
-#### operations:
-
-- create
-- update
-- retrieve
-- list
-
-> 有两种list操作。显示自己的邀请和显示别人对自己发的邀请。
-
-### \<API/> /api/forum/parts
-
-
-
-### function-based APIs
-
-- /api/forum/quit\_studio
-
-  退出工作室，对应函数quit\_studio
-
-- /api/forum/invite\_to\_studio
-
-  ```
-  POST data:
-  user_id 邀请人id
-  invited_user_id_list (如:"27,35,69") 被邀请的用户id列表
-  ```
-
-  由”邀请其他人进入工作室“功能触发，做两件事情：
-
-  - 创建一个或多个invitation对象
-
-    (新写一个model。该model包括：
-
-    - 邀请人
-    - 被邀请人
-    - **邀请至的studio的外键**
-    - 邀请目前状态：待回复、已同意，可以不用写拒绝状态)
-
-  - 发送一个notice?(可选)
-
-  用户界面有”邀请“这一通知栏。该栏目有“invitations from me”, "invitations to me"两块区域，从invitation model获取数据，同时也要获取studio\_id，之后同意时有用。
-
-  点击同意按钮时触发调用：
-
-- /api/forum/agreed\_to
-
-  ```
-  POST data:
-  "user_id" 当前登陆的用户唯一id
-  "<studio_id>"
-  ```
-
-  后端检查数据有效性，即检查是否确实存在一个invitation对象，邀请user\_id进入id为studio\_id的工作室，如果为真，则调用内部函数add\_to\_studio
-
-## Internal functions
-
-- add\_to\_studio(user, studio)
-
-- exit\_studio(user, studio)
-
-- update\_record(commit\_obj, part)
-
-  同意更新时直接调用，将part对应的实验记录替换为commit\_obj
-
-- update\_doc(commit\_obj, part)
-
-  同意更新时直接调用，将part对应的描述文档替换为commit\_obj
-
-- add\_file\_to\_article
-
-参数未多想。
-
-## 媒体的上传与存储
-
-  - 可通过**上传**或**指明外链**两种方式添加媒体(目前媒体仅为文件、图片)。由用户上传的媒体，会返回媒体新的URL。之后仅讨论用户上传的媒体。
-
-  - 文件、图片本身可集中存储于服务器的一个目录下。
-
-  - 尽管在文档中会用URL的方式很方便地定位到媒体，但还需要“媒体库”来保留对这些媒体的引用。否则，一旦用户在改动文档过程中，从文章里删去了图片地址，此图片将无法被追踪。
-
-  - 媒体逻辑上的存放位置可为：
-
-    - 用户媒体库
-    - 文档(Part的描述文档和实验记录两种)的媒体库
-    - 文档的提交对象的媒体库
-
-    > 后两个在操作过程中实为同一类。
-    >
-    > 一个媒体对象可属于多个媒体库。
-
-    用户媒体库可用于发帖和撰写文档，若用于撰写文档，使用的媒体也会加入到文档的媒体库。
-
-## 文档类型
-
-  文档均由markdown组织，均可插入图片、文件。
-  图片和文件在文档内都只是作为URL。文档有以下两种类型：
-
-- Part描述文档/实验记录
-  作为公共编辑的正式文档，既包括作者贡献的媒体，也包括其他用户被同意贡献的媒体，故应具有独立的媒体库。即当用户从自己的媒体库删除该图片时，该文档的媒体库仍保留图片索引，文档内的图片不会删除。
-- 论坛/Issue内的Thread、Post、Comment
-  作为非正式的发言，只有自己可更改。故其图片与文件仅来自用户自己的媒体库，用户删除媒体库中的图片/文件时，该发言中的图片/文件也会失效。
-
-## 关于版本更新的数据类型
-
-- **修改请求**
-
-  包含用户，时间等轻量级信息，同时引用两种提交对象中的一种。
-  Part作者的修改请求也算在内，该修改请求引用的提交对象就是文档本身。此种情况时，修改请求被无条件同意。
-
-  被Part作者同意的修改请求将会关联到某篇实验记录(多对一)，每篇实验记录以列表形式显示针对它的修改请求，作为提交历史。
-
-- **提交对象**
-
-  分为对Part描述文档的提交对象，和对实验记录的提交对象
-  包含：
-
-  文档修改内容(在此设计中为改动后的整篇文档内容)。这包括引用的图片，文件。
-
-## 文档更新机制 
-
-这里文档指实验记录和Part描述文档。
-
-媒体库存在于每个用户、每个文档和每个文档的提交对象，其实质为该用户、该文档、该提交对象对媒体(自己上传的文字，图片)的引用。
-某用户对文档提出修改时，自动生成一个**修改请求**(即包含修改者，时间等轻量级信息)，并从原文档克隆出一个**提交对象**，它的媒体库与原文档的相同。该用户即可开始编辑这个提交对象。
-
-> 用户在撰写修改内容时，媒体有三种添加方式：外链、从用户自己的媒体库添加、上传至提交对象的媒体库。后两个方式都会使提交对象的媒体库拥有这个媒体。
-
-提交对象将保持存储，在作者同意此修改之前，可被提交用户多次修改或删除。
-
-若作者同意此修改，Part对象所关联的文档(Part的描述文档或实验记录)更改为此提交对象。且在相应的**修改请求**中做标记，表明已生效，便于之后展现提交历史。同意过后的提交对象作为正式文档，不能再修改，只能再次克隆出新的提交对象。
-
-## 媒体是否应该保持存储的判断逻辑
-
-**Boolean** should\_exist = 存在于至少一个文档引用它**||**存在于至少一个修改请求对应的提交对象引用它
-
-可以在用户删除实验记录、提交对象时检测该图片是否需要删除掉。
