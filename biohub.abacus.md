@@ -1,9 +1,5 @@
 # Abacus Restful API
 
-----
-
-register name: api:biohub
-
 ## Abacus Data Structure:
 
  * **Models**
