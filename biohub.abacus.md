@@ -43,10 +43,10 @@
 * 参数：
 ```
 {'data' : 
-		[
+	[
       	  [
            TAG(String, default ""),
-           DESCRIBLE(String, default ""), 
+           DESCRIABLE(String, default ""), 
            SHARED(Boolean),
            CALCULATE(Boolean)
           ],
@@ -58,8 +58,8 @@ with request.FILES.getlist('files')  FILE(File)
 * 返回：
 ```
 {'data' :
-		[
-        	[
+        [
+            [
              INDEX(Integer), 
              ID(Integer, on error -1), 
              SUCCESS(Boolean), 
@@ -77,11 +77,11 @@ with request.FILES.getlist('files')  FILE(File)
 * 参数：
 ```
 {'data' : 
-		[
+	[
       	  [  
            ID(Integer),
            TAG(String, default ""),
-           DESCRIBLE(String, default ""), 
+           DESCRIABLE(String, default ""), 
            SHARED(Boolean),
            CALCULATE(Boolean)
           ],
@@ -93,8 +93,8 @@ with request.FILES.getlist('files')  FILE(File)
 * 返回：
 ```
 {'data' :
-		[
-        	[
+	[
+            [
              INDEX(Integer), 
              ID(Integer, on error -1), 
              SUCCESS(Boolean), 
@@ -107,7 +107,7 @@ with request.FILES.getlist('files')  FILE(File)
 ----
 
 ### action
-处理链接，```method = ['GET', 'POST']
+处理链接，```method = ['GET', 'POST']```
 
 ```
 {'method' : METHOD, 
