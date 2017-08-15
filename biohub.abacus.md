@@ -14,8 +14,8 @@
 ```javascript
 {
     id!:Number
-    tag:String | null
-    descriable:String | null
+    tag:String | ""  #空字符串
+    descriable:String | ""  #空字符串
     create_date!:DataTime
     shared:Boolean
     status!:Number
@@ -147,4 +147,4 @@ $.ajax({
    ```
    
    ##流程图
-   file:///home/li/%E4%B8%8B%E8%BD%BD/%E6%A8%A1%E6%9D%BF(1).png
+   ![流程图](http://img.blog.csdn.net/20170815165336872?watermark/2/text/aHR0cDovL2Jsb2cuY3Nkbi5uZXQvbTBfMzc3MzYyNzc=/font/5a6L5L2T/fontsize/400/fill/I0JBQkFCMA==/dissolve/70/gravity/SouthEast)
