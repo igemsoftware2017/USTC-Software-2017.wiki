@@ -2,31 +2,38 @@
 
 ## Data Types
 
+ + `*` 必填
+ + `!` 只读
+ + `?` 部分对象
+ + `&`只写
+
+（其余type参见RESTful API wiki）
+
 **type Experience**
 
 ```javascript
 {
     api_url!: URL,
-    content!: URL, // 指向Article的detail-view的api url
+    content!: URL, //指向Article的detail-view的api url
     author!: //如果为null则表示作者来自iGEM官网，非空则表示是本站作者
     {
         id: Number,
         username: String
     },
-    content_data: Article,
+    content_data&: Article,
     brick!: URL, //指向该Experience所属Brick的detail-view的api url
-    brick_id: Number,
+    brick_id*&: Number,
     title: String, //可为空
-    author_name: String, 
-    update_time!: DateTime,
-    rate_score!: Float,
-    rate_num!: Number,
-    rate_users!:
-    {
+    author_name!: String, //当author为null时，这个可能有值（iGEM官网上的author信息）
+	pub_time!: DateTime,
+    up_vote_num!: Number,
+	up_vote_users!:
+    [
+        {
         id: Number,
-        username: String,
-    }
-
+        username: String
+        }
+    ]
 }
 ```
 
@@ -36,13 +43,6 @@
 {
     api_url!: URL, //指向自身的URL
     document!: URL, //指向Article的detail-view的api url
-    star_users!:
-    [
-        {
-        id: Number,
-        username: String
-        }
-    ]
     watch_users!:
     [
         {
@@ -74,6 +74,13 @@
     sequence_a!: String,
     sequence_b!: String,
     sub_parts!: String, //若为''则代表无sub_parts
+    rate_score!: Float,
+    rate_num!: Number,
+    rate_users!:
+    {
+        id: Number,
+        username: String,
+    }
 }
 ```
 
@@ -83,7 +90,7 @@
 
 ```javascript
 {
-    file_ids: [Number], //根据文件是否要入库，选填
+    file_ids&: [Number], //当需要把上传过的文件关联到这个markdown文档时，需要提供已经上传过的文件的id
     text: String //markdown文本
 }
 ```
@@ -97,15 +104,14 @@ experience下的评论。
     id!: Number,
     author!:
     {
-        id: String,
+        id: Number,
         username: String
     }
-    experience_id: Number, //只写，不会发送至前端
-    experience!: URL //该Post所在的experience的detail-view api url
-    content: String,
+    experience_id*&: Number, //只写，不会发送至前端
+    experience!: URL, //该Post所在的experience的detail-view api url
+    content*: String, //注意这里没有提供markdown支持
     update_time!: DateTime,
     pub_time!: DateTime,
-    up_vote_num!: String,
 }
 ```
 
@@ -132,21 +138,23 @@ experience下的评论。
 {
     params!:{
         user!: String,
-        expLink?: URL,
+        expLink!?: URL,
         partName!: String,
-        intro?: String,
-        score?: String,
+        intro!?: String,
+        score!?: String,
     },
-    type: String,
-    acttime: DateTime
+    type!: String,
+    acttime!: DateTime
 }
 ```
 
 
 
-## API
+# API
 
-### API\<post\> /api/forum/posts
+## API\<post\> /api/forum/posts
+
+posts（即为之前前端说的comments）
 
 **Filters**
 
@@ -173,7 +181,6 @@ experience下的评论。
             "id": 43,
             "experience": "http://testserver/api/forum/experiences/16/",
             "content": "15210",
-            "up_vote_num": 0,
             "update_time": "2017-08-09T05:13:30.126143Z",
             "pub_time": "2017-08-09T05:13:30.126633Z",
             "author": {
@@ -185,7 +192,6 @@ experience下的评论。
             "id": 44,
             "experience": "http://testserver/api/forum/experiences/16/",
             "content": "777777",
-            "up_vote_num": 0,
             "update_time": "2017-08-09T05:13:30.136942Z",
             "pub_time": "2017-08-09T05:13:30.137420Z",
             "author": {
@@ -197,7 +203,6 @@ experience下的评论。
             "id": 45,
             "experience": "http://testserver/api/forum/experiences/16/",
             "content": "test_test_test",
-            "up_vote_num": 0,
             "update_time": "2017-08-09T05:13:30.737706Z",
             "pub_time": "2017-08-09T05:13:30.737836Z",
             "author": {
@@ -210,23 +215,23 @@ experience下的评论。
 ```
 
 
-### /api/forum/experiences/\<experience\_id\>/posts/
+### `GET`/api/forum/experiences/\<experience\_id\>/posts/
 
 获取id为experience\_id的某篇experience下的所有posts。
 
 **Filters**
 
-- `author `值为用户名，将queryset限定为author指定的用户所发出的
+- `author `值为用户名，可以只查询某author发布的posts。
 
 **Output**
 
 `Page<Post>` 
 
-### API\<experience\> /api/forum/experiences
+## API\<experience\> /api/forum/experiences
 
 **Filters**
 
-- `author` 值为用户名，将queryset限定为author指定的用户所发出的
+- `author` 值为用户名，可以只查询某author发布的posts。
 
 **Operations**
 
@@ -236,7 +241,7 @@ experience下的评论。
 
   - `short` 
 
-    为`true`时，只返回每条experience的id, title, author_name, api\_url。
+    为`true`时，只返回每条experience的id, title, author_name, author,  api\_url, brick（为对应的URL）。
 
     为`false`时，返回experience的全部内容。
 
@@ -261,7 +266,8 @@ experience下的评论。
         "id": 32,
         "username": "abc"
     },
-    "rate_users": [
+	"up_vote_num": 2,
+    "up_vote_users": [
         {
             "id": 33,
             "username": "fff"
@@ -273,14 +279,12 @@ experience下的评论。
     ],
     "brick": "http://testserver/api/forum/bricks/18/",
     "title": "hhh",
-    "author_name": "",
-    "pub_time": "2017-08-10",
-    "rate_score": "3.5",
-    "rate_num": 2
+    "author_name": "abc",
+    "pub_time": "2017-08-10"
 }
 ```
 
-### /api/forum/experiences/\<experience\_id\>/up_vote
+### `POST` /api/forum/experiences/\<experience\_id\>/up_vote
 
 对id为experience\_id的experience点赞。需要登录。
 
@@ -289,7 +293,7 @@ experience下的评论。
 - 200.成功
 - 400.失败(如给自己点赞、当前用户已投票)
 
-### /api/forum/experiences/\<experience\_id\>/cancel\_up\_vote
+### `POST` /api/forum/experiences/\<experience\_id\>/cancel\_up\_vote
 
 对id为experience\_id的experience取消点赞。需要登录。
 
@@ -299,7 +303,7 @@ experience下的评论。
 - 400.失败(自己之前没有投过)
 
 
-### /api/forum/bricks/\<brick\_id\>/experiences/
+### `GET` /api/forum/bricks/\<brick\_id\>/experiences/
 
 获取id为brick\_id的某篇brick下的experiences列表。
 
@@ -309,7 +313,7 @@ experience下的评论。
 
 - `short` 
 
-  为`true`时，只返回每条experience的id, title, author_name, api\_url。
+  为`true`时，只返回每条experience的id, title, author_name, author,  api\_url。
 
   为`false`时，返回experience的全部内容。
 
@@ -317,23 +321,23 @@ experience下的评论。
 
 `Page<experience>`
 
-### API \<Bricks\> /api/forum/bricks
-
-**Filters**
-
-- `name` 对应按关键字搜索Brick的功能。将过滤出名称以name开头的Brick组成的queryset。
-
-  **注**：`name`不包含`BBa_`。
-
-- `short` (仅对list方法)
-
-  为`true`时，只返回每个Brick的id, name, api\_url。
-
-  为`false`时，返回Brick的全部内容。
+## API \<Bricks\> /api/forum/bricks
 
 **Operations**
 
 - `list`
+
+	**Filters**
+
+	- `name` 对应按关键字搜索Brick的功能。将过滤出名称以name开头的所有Brick。
+
+ 	 	**注**：`name`不包含`BBa_`。
+
+	- `short` 
+
+  		为`true`时，只返回每个Brick的id, name, api\_url。
+
+  		为`false`时，返回Brick的全部内容。
 
 
 - `retrieve`
@@ -362,12 +366,6 @@ experience下的评论。
             "id": 75,
             "api_url": "http://testserver/api/forum/bricks/75/",
             "document": "http://testserver/api/forum/articles/67/",
-            "star_users": [
-                {
-                    "id": 63,
-                    "username": "abc"
-                }
-            ],
             "watch_users": [],
             "experience_set": [
                 "http://testserver/api/forum/experiences/48/",
@@ -400,13 +398,25 @@ experience下的评论。
             "categories": "//classic/reporter/ret\n//plasmid/measurement",
             "sequence_a": "tcacacaggaaa...",
             "sequence_b": "agtgtgtccttt...",
-            "sub_parts": "B0032,E0040,B0010,B0012"
-        }
+            "sub_parts": "B0032,E0040,B0010,B0012",
+			"rate_score": 2.5,
+			"rate_num": 2,
+ 		    "rate_users": [
+			{
+				"id": 33,
+				"username": "fff"
+			},
+	        {
+	            "id": 34,
+	            "username": "bbb"
+	        }
+	    ],
+}
 ```
 
 
 
-### /api/forum/bricks/\<brick\_name\>/
+### `GET` /api/forum/bricks/\<brick\_name\>/
 
 从iGEM官网上爬取名称为brick\_name的Brick数据，保存至数据库，并返回Brick内容。
 
@@ -424,7 +434,7 @@ experience下的评论。
 
 500 -> 爬取过程中出错
 
-### /api/forum/bricks/\<brick\_id\>/rate
+### `POST` /api/forum/bricks/\<brick\_id\>/rate
 
 为id为brick\_id的brick打分。
 
@@ -432,7 +442,7 @@ experience下的评论。
 
 ```json
 {
-    'score': Number
+    'score': Float  //注意保留一位小数即可
 }
 ```
 
@@ -440,11 +450,11 @@ experience下的评论。
 
 **Output**
 
-400 -> Bad request
+400 -> `Fail`（可能数据格式错误）
 
-200 -> OK
+200 -> `OK`
 
-### /api/forum/bricks/\<brick\_id\>/watch
+### `POST` /api/forum/bricks/\<brick\_id\>/watch
 
 关注某个Brick。
 
@@ -452,9 +462,9 @@ experience下的评论。
 
 200 -> `OK`
 
-400 -> `Fail`
+400 -> `Fail` （可能之前已经watch）
 
-### /api/forum/bricks/\<brick\_id\>/cancel_watch
+### `POST` /api/forum/bricks/\<brick\_id\>/cancel_watch
 
 取消关注某个Brick
 
@@ -464,13 +474,13 @@ experience下的评论。
 
 400 -> `Fail` (该用户之前未关注)
 
-### /api/forum/bricks/watched\_bricks/
+### `GET` /api/forum/bricks/watched\_bricks/
 
 列出某用户所关注的Bricks。其**Output**与\<Brick\> API的`list`相同。
 
 **Filters**
 
-- `username` **必填**。 值为用户名，将queryset限定为author指定的用户所关注的Brick。
+- `username` **必填**。 值为用户名，限定为返回author指定的用户所关注的Brick。
 
 - `short` 
 
@@ -479,7 +489,7 @@ experience下的评论。
   为`false`时，返回Brick的全部内容。
 
 
-### API \<Article\> /api/articles/
+## API \<Article\> /api/articles/
 
 **Filters**
 
@@ -489,7 +499,7 @@ experience下的评论。
 
 `retrieve`
 
-### API \<Sequence Features\> /api/seq\_features/
+## API \<Sequence Features\> /api/seq\_features/
 
 **Filters**
 
@@ -513,7 +523,11 @@ experience下的评论。
 }
 ```
 
-### API \<Activity\> /api/activities/
+### `GET` /api/forum/bricks/\<brick\_id\>/seq_features/
+
+获取id为brick\_id的某个brick下的所有seq_features。（不是URL，直接返回分页形式的数据）
+
+## API \<Activity\> /api/activities/
 
 **Operations**
 
