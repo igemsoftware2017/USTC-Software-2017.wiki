@@ -50,7 +50,16 @@ $ pip install -r requirements/abacus-server.txt
 }
 ```
 
-### GET /<task_id>/
+如：
+
+```json
+{
+    "task_id": "f95ac75b-9391-49b9-959c-424e2d6e7e8a",
+    "status": "http://host.to.remote.server/f95ac75b-9391-49b9-959c-424e2d6e7e8a/"
+}
+```
+
+### GET /\<task_id\>/
 
 查询状态。
 
@@ -62,6 +71,21 @@ $ pip install -r requirements/abacus-server.txt
 {
     "status": "PENDING|SUCCESS|ERROR",
     "result": "此域仅当 status 为 SUCCESS 时存在，为指向输出文件的 URL"
+}
+```
+
+如：
+
+```json
+{
+    "status": "PENDING"
+}
+```
+
+```json
+{
+    "status": "SUCCESS",
+    "result": "http://host.to.remote.server/media/output/output1.pdb"
 }
 ```
 
