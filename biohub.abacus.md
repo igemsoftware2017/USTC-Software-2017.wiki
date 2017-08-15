@@ -22,14 +22,14 @@
 }
 ```
 
-##API
+## API
 ----
 使用json交换数据。
 
-###GET /api/abacus/index
+### GET /api/abacus/index
 返回abacus主键面
 
-###POST /api/abacus/upload
+### POST /api/abacus/upload
 上传文件。需以 `multipart/form-data` 的形式提交，文件的字段名为 `file`。允许多文件上传
 示例表单：
 ```
@@ -126,7 +126,7 @@ METHOD 可以为：['get_download_file', 'get_status', 'calculate', 'delete_file
 * URL为下载链接，可以直接访问下载，不过也可以利用```download/ + id```下载
 ----
 
-###GET /api/abacus/download
+### GET /api/abacus/download
 
 js文件数据部分示例：
 ```
@@ -146,5 +146,5 @@ $.ajax({
    HttpResponse(ERROR_MSG)，如果文件未找到，返回Http404()
    ```
    
-   ##流程图
+## 流程图
    ![流程图](http://img.blog.csdn.net/20170815165336872?watermark/2/text/aHR0cDovL2Jsb2cuY3Nkbi5uZXQvbTBfMzc3MzYyNzc=/font/5a6L5L2T/fontsize/400/fill/I0JBQkFCMA==/dissolve/70/gravity/SouthEast)
