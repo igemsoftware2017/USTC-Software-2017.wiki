@@ -112,7 +112,7 @@ $.ajax({
          "files":[file1, file2, ...]
 
 METHOD 可以为：['get_download_file', 'get_status', 'calculate', 'delete_file', 'list_abacus', ]
-当METHOD = 'list_abacus'时 : data数据域无用但不能没有。
+当METHOD = 'list_abacus'时 : data数据域虽无用但不能没有！
 ```
 
 |METHOD|请求类型|功能|返回值|
@@ -143,7 +143,7 @@ $.ajax({
    ```
    - 失败:
    ```
-   HttpResponse(ERROR_MSG)，如果文件未找到，返回Http404()
+   HttpResponse(ERROR_MSG)，如果文件未找到，返回HttpResponse('File not found!Please recalculate this abacus!')
    ```
    
 ## 流程图
