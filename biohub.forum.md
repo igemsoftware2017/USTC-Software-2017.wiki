@@ -344,7 +344,7 @@ posts（即为之前前端说的comments）
 
 `list`方法所返回的结果，相当于多个`retrieve`所返回的结果组成的列表，外加分页信息：
 
-```json
+```javascript
 {
     "count": 3,
     "next": null,
@@ -440,9 +440,9 @@ posts（即为之前前端说的comments）
 
 **POST Data**
 
-```json
+```javascript
 {
-    'score': Float  //注意保留一位小数即可
+    'score': 4.5 //注意保留一位小数即可
 }
 ```
 
@@ -531,7 +531,11 @@ posts（即为之前前端说的comments）
 
 **Operations**
 
-`list`
+- `list`
+
+	**Filters**
+
+	- `user` 筛选获取用户名为user的所有activity。
 
 **Output**
 
