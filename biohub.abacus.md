@@ -14,8 +14,8 @@
 ```javascript
 {
     id!:Number
-    tag:String | ""  #空字符串
-    descriable:String | ""  #空字符串
+    tag:String | null
+    descriable:String | null
     create_date!:DataTime
     shared:Boolean
     status!:Number
