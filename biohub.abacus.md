@@ -37,7 +37,7 @@
 
 ----
 
-### upload_file
+### upload
 
 上传链接，```method = POST```
 * 参数：
