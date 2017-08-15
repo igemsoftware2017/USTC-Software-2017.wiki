@@ -2,20 +2,20 @@
 
 ## Data Types
 
- + `*` 必填
- + `!` 只读
- + `?` 部分对象
+ + ```*``` 必填
+ + ```!``` 只读
+ + ```?``` 部分对象
 
 ### type DataTime
-字符串。 如： 2017-8-15 11:40:30
+字符串。 如： ```2017-8-15 11:40:30```
 
 ### type Abacus
 
 ```javascript
 {
     id!:Number
-    tag:String | null
-    descriable:String | null
+    tag:String | ''
+    descriable:String | ''
     create_date!:DataTime
     shared:Boolean
     status!:Number
@@ -30,7 +30,7 @@
 返回abacus主键面
 
 ### POST /api/abacus/upload
-上传文件。需以 `multipart/form-data` 的形式提交，文件的字段名为 `file`。允许多文件上传
+上传文件。需以 ```multipart/form-data``` 的形式提交，文件的字段名为 ```file```。允许多文件上传
 示例表单：
 ```
 <form action="#" method="post" enctype="multipart/form-data">
@@ -55,7 +55,7 @@ $.ajax({
 {'data' :
         [
             [
-             INDEX(Integer),   #表次序
+             INDEX(Integer),   #表次序0,1,2...
              ID(Integer, on error -1), 
              SUCCESS(Boolean), 
              ERRORMSG(String)
@@ -77,10 +77,10 @@ $.ajax({
             "data":[[
                     id,tag,descriable,shared,calculate(Boolean)
                     ],
-                    [...]
+                    ...
                    ]
          }'  #json格式
-         "files":[file1,file2]
+         "files":[file1, file2, ...]
 ```
 
 * 返回：
@@ -107,15 +107,15 @@ js文件数据部分示例：
 $.ajax({
          "data":'{
             "method":METHOD(String)
-            "data":id(Array)
+            "data":id(Number Array)
          }'  #json格式
-         "files":[file1,file2]
+         "files":[file1, file2, ...]
 
 METHOD 可以为：['get_download_file', 'get_status', 'calculate', 'delete_file', 'list_abacus', ]
 当METHOD = 'list_abacus'时 : data数据域无用但不能没有。
 ```
 
-|method|请求类型|功能|返回值|
+|METHOD|请求类型|功能|返回值|
 |:----|:----|:----|:----|
 |get_download_file|```METHOD.GET```|获得下载地址|```{'data' : [[INDEX(Integer), ID(Integer), SUCCESS(Boolean), URL(String), ERRORMSG(String)], ]}```|
 |get_status|```METHOD.GET```|查询当前状态|```{'data' : [[INDEX(Integer), ID(Integer), SUCCESS(Boolean), STATUS(Integer), ERRORMSG(String)], ]}```|
