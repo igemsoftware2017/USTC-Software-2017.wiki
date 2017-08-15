@@ -2,10 +2,14 @@
 
 ## Data Types
 
-###type DataTime
+ + `*` 必填
+ + `!` 只读
+ + `?` 部分对象
+
+### type DataTime
 字符串。 如： 2017-8-15 11:40:30
 
-###Type Abacus
+### type Abacus
 
 ```javascript
 {
