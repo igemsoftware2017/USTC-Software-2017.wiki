@@ -5,7 +5,7 @@
 ###type DataTime
 字符串。 如： 2017-8-15 11:40:30
 
-###type Abacus
+###Type Abacus
 
 ```javascript
 {
