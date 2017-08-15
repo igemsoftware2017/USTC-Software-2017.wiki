@@ -1,95 +1,88 @@
 # Abacus Restful API
 
-## Abacus Data Structure:
+## Data Types
 
- * **Models**
+ + `*` 必填
+ + `!` 只读
+ + `?` 部分对象
 
-|属性|类型|备注|
-|:----|:----|:----|
-|id|Integer|ID|
-|user|User|所有者|
-|tag|String|Tag,下载文件时的文件名称|
-|descriable|String|描述|
-|create_date|Date|创建时间|
-|shared|Boolean|是否共享|
-|status|Integer|当前状态(参看下表)|
- * **Status Constants**
+###type DataTime
+字符串。 如： 2017-8-15 11:40:30
 
-|名称|数值|类型|备注|
-|:----|:----|:----|:----|
-|ERROR|-1|Integer|处理出现错误|
-|TO_BE_START|0|Integer|刚刚建立，等待上传文件|
-|UPLOADED|1|Integer|文件上传完成|
-|QUEUING|2|Integer|排队等待处理|
-|PROCESSING|3|Integer|正在处理|
-|FINISHED|4|Integer|处理完成|
+###type Abacus
 
-## URL
-
-#### **ERROR MSG Constants**
-
-|名称|数值|类型|备注|
-|:----|:----|:----|:----|
-|ACCESS_DENY_MSG|'Access denied!'|String|没有访问权限|
-|NONE_ABACUS_MSG|'No such abacus was found!'|String|找不到相应的Abacus|
-|STATE_IN_BLOCK_MSG|'Abacus state is not ready,please wait it finished or ask administrator for help!'|String|Abacus操作方法当前不被允许|
-|WRONG_OCCURRED_MSG|'Some wrong occurred,please ask administrator for help'|String|未知错误|
-
-----
-
-### upload
-
-上传链接，```method = POST```
-* 参数：
-```
-{'data' : 
-	[
-      	  [
-           TAG(String, default ""),
-           DESCRIABLE(String, default ""), 
-           SHARED(Boolean),
-           CALCULATE(Boolean)
-          ],
-        ]
+```javascript
+{
+    id!:Number
+    tag:String | null
+    descriable:String | null
+    create_date!:DataTime
+    shared:Boolean
+    status!:Number
 }
-
-with request.FILES.getlist('files')  FILE(File)
 ```
-* 返回：
+
+##API
+----
+使用json交换数据。
+
+###GET /api/abacus/index
+返回abacus主键面
+
+###POST /api/abacus/upload
+上传文件。需以 `multipart/form-data` 的形式提交，文件的字段名为 `file`。允许多文件上传
+示例表单：
+```
+<form action="#" method="post" enctype="multipart/form-data">
+    <input type="file" name="file">
+</form>
+```
+js文件数据部分示例：
+```
+$.ajax({
+         "data":'{
+            "data":[[
+                    tag,descriable,shared,calculate(Boolean)
+                    ],
+                    ...
+                   ]
+         }'  #json格式
+         "files":[file1,file2]
+```
+
+ 返回：
 ```
 {'data' :
         [
             [
-             INDEX(Integer), 
+             INDEX(Integer),   #表次序
              ID(Integer, on error -1), 
              SUCCESS(Boolean), 
              ERRORMSG(String)
              ], 
+             [...]
         ]
  }
 ```
 
 ----
 
-### edit
+### POST /api/abacus/edit
 
-修改链接，```method = POST```
 * 参数：
+js文件数据部分示例：
 ```
-{'data' : 
-	[
-      	  [  
-           ID(Integer),
-           TAG(String, default ""),
-           DESCRIABLE(String, default ""), 
-           SHARED(Boolean),
-           CALCULATE(Boolean)
-          ],
-        ]
-}
+$.ajax({
+         "data":'{
+            "data":[[
+                    id,tag,descriable,shared,calculate(Boolean)
+                    ],
+                    [...]
+                   ]
+         }'  #json格式
+         "files":[file1,file2]
+```
 
-with request.FILES.getlist('files')  FILE(File)
-```
 * 返回：
 ```
 {'data' :
@@ -106,18 +99,23 @@ with request.FILES.getlist('files')  FILE(File)
 
 ----
 
-### action
+### /api/abacus/action
 处理链接，```method = ['GET', 'POST']```
 
+js文件数据部分示例：
 ```
-{'method' : METHOD, 
- 'data' : [ID(Integer), ]
-}
-METHOD 可以为：['get_download_file', 'get_status', 'calculate', 'delete_file', 'list_abacus', ]
-当METHOD = 'list_abacus'时 : data数据域无用不过不可缺少，
+$.ajax({
+         "data":'{
+            "method":METHOD(String)
+            "data":id(Array)
+         }'  #json格式
+         "files":[file1,file2]
 
+METHOD 可以为：['get_download_file', 'get_status', 'calculate', 'delete_file', 'list_abacus', ]
+当METHOD = 'list_abacus'时 : data数据域无用但不能没有。
 ```
-|URL|请求类型|功能|返回值|
+
+|method|请求类型|功能|返回值|
 |:----|:----|:----|:----|
 |get_download_file|```METHOD.GET```|获得下载地址|```{'data' : [[INDEX(Integer), ID(Integer), SUCCESS(Boolean), URL(String), ERRORMSG(String)], ]}```|
 |get_status|```METHOD.GET```|查询当前状态|```{'data' : [[INDEX(Integer), ID(Integer), SUCCESS(Boolean), STATUS(Integer), ERRORMSG(String)], ]}```|
@@ -128,11 +126,13 @@ METHOD 可以为：['get_download_file', 'get_status', 'calculate', 'delete_file
 * URL为下载链接，可以直接访问下载，不过也可以利用```download/ + id```下载
 ----
 
-### download
-下载链接，```method = GET```
+###GET /api/abacus/download
 
-* 参数：
-  ```id - Integer```
+js文件数据部分示例：
+```
+$.ajax({
+         "id":id(int)  #无"data"
+```
   
  * 返回：
    - 成功:
@@ -145,3 +145,6 @@ METHOD 可以为：['get_download_file', 'get_status', 'calculate', 'delete_file
    ```
    HttpResponse(ERROR_MSG)，如果文件未找到，返回Http404()
    ```
+   
+   ##流程图
+   file:///home/li/%E4%B8%8B%E8%BD%BD/%E6%A8%A1%E6%9D%BF(1).png
