@@ -195,6 +195,50 @@ alias of String.
  + 403: 未登录
  + 200 -> `String = 'OK'`
 
+### GET /api/users/reset_password/
+
+请求发送重置密码的邮件。
+
+邮件中会有一个指向回调的超链接，回调会带上一个 URL 参数 `sign` 作为数字签名（内含用户 ID 信息），用于下一步操作。
+
+此接口每用户每分钟只能请求 1 次。
+
+此接口用同步方式发邮件，会阻塞，设有 15 秒超时。
+
+##### Query Params
+
+ + `callback`: 回调 URL，会出现在邮件中供用户点击。
+ + `lookup`：需要重置的用户的用户名或邮箱。
+
+##### Output
+
+ + 400：`callback` 不合法，`lookup` 不存在。
+ + 429：请求过于频繁。
+ + 500：邮件发送失败。
+ + 200 -> `String = 'OK'`
+
+### POST /api/users/reset_password/
+
+重置密码。
+
+此接口中的 `sign` 参数即为上一步添加到回调 URL 上的 `sign`。
+
+`sign` 参数时效为 5 分钟，超时后该数字签名即无效。
+
+##### Input
+
+```javascript
+{
+    sign*: String,
+    new_password*: String
+}
+```
+
+##### Output
+
+ + 400：数字签名损坏、超时，用户不存在，新密码不合法。
+ + 200 -> `String = 'OK'`
+
 ### GET /api/users/
 
 获取用户列表。
