@@ -121,7 +121,7 @@ METHOD 可以为：['get_download_file', 'get_status', 'calculate', 'delete_file
 |get_status|```METHOD.GET```|查询当前状态|```{'data' : [[INDEX(Integer), ID(Integer), SUCCESS(Boolean), STATUS(Integer), ERRORMSG(String)], ]}```|
 |calculate|```METHOD.POST```|请求计算|```{'data' : [[INDEX(Integer), ID(Integer), SUCCESS(Boolean),  STATUS(Integer), ERRORMSG(String)], ]}```|
 |delete_file|```METHOD.POST```|删除|```{'data' : [[INDEX(Integer), ID(Integer), SUCCESS(Boolean),  STATUS(Integer), ERRORMSG(String)], ]}```|
-|list_abacus|```METHOD.GET```|获取所有ABACUS信息，按时间排序，最后添加的在最前面|```{'data' : [[INDEX(Integer), ID(Integer), SUCCESS(Boolean), STATUS(Integer), TAG(String), DESCRIABLE(String), CREATE_DATE(Date)], ERRORMSG(String)], ]}```|
+|list_abacus|```METHOD.GET```|获取所有ABACUS信息，按时间排序，最后添加的在最前面|```{'data' : [[INDEX(Integer), ID(Integer), SUCCESS(Boolean), STATUS(Integer), TAG(String), DESCRIABLE(String), CREATE_DATE(Date)], SHARED(Boolean), ERRORMSG(String)], ]}```|
 
 * URL为下载链接，可以直接访问下载，不过也可以利用```download/ + id```下载
 ----
