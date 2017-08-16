@@ -161,7 +161,7 @@ $.ajax({
    - 成功:
    ```python
    # 当abacus.tag为空串时，filename将会为'download.zip'，其余情况不会对其进行文件名是否合法的检查
-   file_name = abacus.tag + '.zip'
+   file_name = abacus.tag + '.pdb'
    HttpResopnse(file_stream, content_type='APPLICATION/OCTET-STREAM')
    ```
    - 失败:
