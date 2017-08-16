@@ -110,7 +110,7 @@ response：
 
 若成功: status code=200, 返回值为一个列表，包含gate_lizhi.json全部内容。
 
-若失败：status code=400, {
+若失败：status code=400, 返回值{
 
 * status: 'failed'
 * detail: 错误信息
