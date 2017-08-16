@@ -43,7 +43,7 @@ Note：下列文件目前均位于biohub/biocircuit/文件夹
 
 ## 前端
 
-主要功能在BioBLESS/frontend/src/core中实现。推测大致功能为：
+主要功能在frontend/src/core中实现。推测大致功能为：
 * 通过用户给出的真值表从后端得到逻辑电路并绘制
 * 实现增加、删除门与线的功能
 * 通过用户的逻辑电路绘制对应的生物回路
@@ -138,4 +138,46 @@ url: ^gates/$
 
 # gate_lizhi.json
 
-喵喵喵！懒得写了。
+## 数据结构
+
+一个列表，每一项为一个字典，表示一个可用的门。字典格式如下：{
+
+* id: 门的id，如OR0，AND3
+
+* parts: 一个字典，表示门包含的bbk们。格式：{
+
+    * id: 门包含的bbk的id。为一个列表，其中每一项为一个包含promoter、RBS、coding（>=1个)和terminator的id的列表。
+    * type： 一个字典，说明每个id对应的bbk的种类。
+
+    }
+
+* input: 输入的id
+
+* output: 输出的id
+
+* map: 一个列表，指示各个部分相互作用。每一项为一个字典，表示一个event，格式：{
+
+    * id: 事件id
+    * id1: 事件诱发物
+    * id2: 事件作用物
+    * type: 字符串，表示事件类型。
+        * trans: 转录
+        * inh: 禁止
+        * act: 活化
+        * lock: 锁定
+        * key: 关键因素（？）
+        * rep: 抑制
+
+    }
+
+* type： 门的其他资料
+
+}
+
+## **Note: 某个门的各个id释义**
+
+* d表示dna序列，如d5
+
+* p表示protein，如p100
+
+* e表示event，如e2
