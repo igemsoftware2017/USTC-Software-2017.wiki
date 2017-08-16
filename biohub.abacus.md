@@ -134,22 +134,22 @@ $.ajax({
          }'  #json格式
          "files":[file1, file2, ...]
 
-METHOD 可以为：['get_download_file', 'get_status', 'calculate', 'delete_file', 'list_abacus', ]
+METHOD 可以为：['get_download', 'get_status', 'calculate', 'delete', 'list', ]
 当METHOD = 'list_abacus'时 : data数据域虽无用但不能没有！
 ```
 
 |METHOD|请求类型|功能|返回值|示例|
 |:----|:----|:----|:----|:----|
-|get_download_file|```METHOD.GET```|获得下载地址，地址已经被转义|```{'data' : [[INDEX(Integer), ID(Integer), SUCCESS(Boolean), URL(String), ERRORMSG(String)], ]}```|```http://localhost:8000/api/download/?id=888``` <br /> ```http%3A//localhost%3A8000/api/download/%3Fid%3D888```
+|get_download|```METHOD.GET```|获得下载地址，返回的地址被quote，访问时需要unquote|```{'data' : [[INDEX(Integer), ID(Integer), SUCCESS(Boolean), URL(String), ERRORMSG(String)], ]}```|```http://localhost:8000/api/download_file/?id=888``` <br /> ```http%3A//localhost%3A8000/api/download_file/%3Fid%3D888```
 |get_status|```METHOD.GET```|查询当前状态|```{'data' : [[INDEX(Integer), ID(Integer), SUCCESS(Boolean), STATUS(Integer), ERRORMSG(String)], ]}```|
 |calculate|```METHOD.POST```|请求计算|```{'data' : [[INDEX(Integer), ID(Integer), SUCCESS(Boolean),  STATUS(Integer), ERRORMSG(String)], ]}```|
-|delete_file|```METHOD.POST```|删除|```{'data' : [[INDEX(Integer), ID(Integer), SUCCESS(Boolean),  STATUS(Integer), ERRORMSG(String)], ]}```|
-|list_abacus|```METHOD.GET```|获取所有ABACUS信息，按时间排序，最后添加的在最前面|```{'data' : [[INDEX(Integer), ID(Integer), SUCCESS(Boolean), STATUS(Integer), TAG(String), DESCRIABLE(String), CREATE_DATE(Date)], SHARED(Boolean), ERRORMSG(String)], ]}```|
+|delete|```METHOD.POST```|删除|```{'data' : [[INDEX(Integer), ID(Integer), SUCCESS(Boolean),  STATUS(Integer), ERRORMSG(String)], ]}```|
+|list|```METHOD.GET```|获取所有ABACUS信息，按时间排序，最后添加的在最前面|```{'data' : [[INDEX(Integer), ID(Integer), SUCCESS(Boolean), STATUS(Integer), TAG(String), DESCRIABLE(String), CREATE_DATE(Date)], SHARED(Boolean), ERRORMSG(String)], ]}```|
 
-* URL为下载链接，可以直接访问下载，不过也可以利用```域名 + '/api/abacus/download/?id=' + str(id)```下载
+* URL为下载链接，可以直接访问下载，不过也可以利用```域名 + '/api/abacus/download_file/?id=' + str(id)```下载
 ----
 
-### GET /api/abacus/download/
+### GET /api/abacus/download_file/
 
 js文件数据部分示例：
 ```
