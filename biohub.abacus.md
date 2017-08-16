@@ -6,7 +6,7 @@
  + ```!``` 只读
  + ```?``` 部分对象
 
-### type DataTime
+### type DateTime
 字符串。 如： ```2017-8-15 11:40:30```
 
 ### type Abacus
@@ -22,14 +22,36 @@
 }
 ```
 
+ * **Status Constants**
+
+|名称|数值|类型|备注|
+|:----|:----|:----|:----|
+|ERROR|-1|Integer|处理出现错误|
+|TO_BE_START|0|Integer|刚刚建立，等待上传文件|
+|UPLOADED|1|Integer|文件上传完成|
+|QUEUING|2|Integer|排队等待处理|
+|PROCESSING|3|Integer|正在处理|
+|FINISHED|4|Integer|处理完成|
+
+ * **Models**
+
+|属性|类型|备注|
+|:----|:----|:----|
+|id|Integer|ID|
+|user|User|所有者|
+|tag|String|Tag,下载文件时的文件名称|
+|descriable|String|描述|
+|create_date|Date|创建时间|
+|shared|Boolean|是否共享|
+
 ## API
 ----
 使用json交换数据。
 
-### GET /api/abacus/index
+### GET /api/abacus/index/
 返回abacus主键面
 
-### POST /api/abacus/upload
+### POST /api/abacus/upload/
 上传文件。需以 ```multipart/form-data``` 的形式提交，文件的字段名为 ```file```。允许多文件上传
 示例表单：
 ```
@@ -60,14 +82,14 @@ $.ajax({
              SUCCESS(Boolean), 
              ERRORMSG(String)
              ], 
-             [...]
+             ...
         ]
  }
 ```
 
 ----
 
-### POST /api/abacus/edit
+### POST /api/abacus/edit/
 
 * 参数：
 js文件数据部分示例：
@@ -93,13 +115,14 @@ $.ajax({
              SUCCESS(Boolean), 
              ERRORMSG(String)
              ], 
+            ...
         ]
  }
 ```
 
 ----
 
-### /api/abacus/action
+### /api/abacus/action/
 处理链接，```method = ['GET', 'POST']```
 
 js文件数据部分示例：
@@ -115,23 +138,23 @@ METHOD 可以为：['get_download_file', 'get_status', 'calculate', 'delete_file
 当METHOD = 'list_abacus'时 : data数据域虽无用但不能没有！
 ```
 
-|METHOD|请求类型|功能|返回值|
-|:----|:----|:----|:----|
-|get_download_file|```METHOD.GET```|获得下载地址|```{'data' : [[INDEX(Integer), ID(Integer), SUCCESS(Boolean), URL(String), ERRORMSG(String)], ]}```|
+|METHOD|请求类型|功能|返回值|示例|
+|:----|:----|:----|:----|:----|
+|get_download_file|```METHOD.GET```|获得下载地址，地址已经被转义|```{'data' : [[INDEX(Integer), ID(Integer), SUCCESS(Boolean), URL(String), ERRORMSG(String)], ]}```|```http://localhost:8000/api/download/?id=888``` <br /> ```http%3A//localhost%3A8000/api/download/%3Fid%3D888```
 |get_status|```METHOD.GET```|查询当前状态|```{'data' : [[INDEX(Integer), ID(Integer), SUCCESS(Boolean), STATUS(Integer), ERRORMSG(String)], ]}```|
 |calculate|```METHOD.POST```|请求计算|```{'data' : [[INDEX(Integer), ID(Integer), SUCCESS(Boolean),  STATUS(Integer), ERRORMSG(String)], ]}```|
 |delete_file|```METHOD.POST```|删除|```{'data' : [[INDEX(Integer), ID(Integer), SUCCESS(Boolean),  STATUS(Integer), ERRORMSG(String)], ]}```|
 |list_abacus|```METHOD.GET```|获取所有ABACUS信息，按时间排序，最后添加的在最前面|```{'data' : [[INDEX(Integer), ID(Integer), SUCCESS(Boolean), STATUS(Integer), TAG(String), DESCRIABLE(String), CREATE_DATE(Date)], SHARED(Boolean), ERRORMSG(String)], ]}```|
 
-* URL为下载链接，可以直接访问下载，不过也可以利用```download/ + id```下载
+* URL为下载链接，可以直接访问下载，不过也可以利用```域名 + '/api/abacus/download/?id=' + str(id)```下载
 ----
 
-### GET /api/abacus/download
+### GET /api/abacus/download/
 
 js文件数据部分示例：
 ```
 $.ajax({
-         "id":id(int)  #无"data"
+         "id":id(int)  #Query Parameters
 ```
   
  * 返回：
