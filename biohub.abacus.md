@@ -1,5 +1,18 @@
 # Abacus Restful API
 
+----
+
+ * **ABACUS除下载操作```download_file```外，其余操作必须要求用户已经登录**
+ * **所有ABACUS的操作，均以ABACUS的ID作为唯一标识**
+ * **ABACUS Restful API被设计成支持同时操作多个ABACUS，各个ABACUS相互独立，发生错误互不影响**
+ * **当用户操作某个ABACUS时，会自动检查是否存在该ABACUS以及是否具有相关权限，以及处理逻辑是否正常**
+ * **ABACUS如果```upload```时```CALCULATE == True```可能会耗费一点时间**
+ * **当且仅当ABACUS在```get_status```时返回状态为```Abacus.FINISHED```才可下载**
+ * **当ABACUS的状态处于```Abacus.QUEUING```或者```Abacus.PROCESSING```，不允许```calculate```该ABACUS和改变他的上传文件以及```delete```**
+ * **ABACUS出现错误后，可以允许用户重新计算ABACUS**
+
+----
+
 ## Data Types
 
  + ```*``` 必填
@@ -41,8 +54,8 @@
 |user|User|所有者|
 |tag|String|Tag,下载文件时的文件名称|
 |descriable|String|描述|
-|create_date|Date|创建时间|
-|shared|Boolean|是否共享|
+|create_date|DateTime|创建时间|
+|shared|Boolean|是否共享，仅用于下载共享|
 
 ## API
 ----
@@ -139,14 +152,14 @@ METHOD 可以为：['get_download', 'get_status', 'calculate', 'delete', 'list',
 ```
 
 |METHOD|请求类型|功能|返回值|示例|
-|:----|:----|:----|:----|:----|
+|:--------|:--------|:--------|:--------|:--------|
 |get_download|```METHOD.GET```|获得下载地址，返回的地址被quote，访问时需要unquote|```{'data' : [[INDEX(Integer), ID(Integer), SUCCESS(Boolean), URL(String), ERRORMSG(String)], ]}```|```http://localhost:8000/api/download_file/?id=888``` <br /> ```http%3A//localhost%3A8000/api/download_file/%3Fid%3D888```
 |get_status|```METHOD.GET```|查询当前状态|```{'data' : [[INDEX(Integer), ID(Integer), SUCCESS(Boolean), STATUS(Integer), ERRORMSG(String)], ]}```|
 |calculate|```METHOD.POST```|请求计算|```{'data' : [[INDEX(Integer), ID(Integer), SUCCESS(Boolean),  STATUS(Integer), ERRORMSG(String)], ]}```|
 |delete|```METHOD.POST```|删除|```{'data' : [[INDEX(Integer), ID(Integer), SUCCESS(Boolean),  STATUS(Integer), ERRORMSG(String)], ]}```|
 |list|```METHOD.GET```|获取所有ABACUS信息，按时间排序，最后添加的在最前面|```{'data' : [[INDEX(Integer), ID(Integer), SUCCESS(Boolean), STATUS(Integer), TAG(String), DESCRIABLE(String), CREATE_DATE(Date)], SHARED(Boolean), ERRORMSG(String)], ]}```|
 
-* URL为下载链接，可以直接访问下载，不过也可以利用```域名 + '/api/abacus/download_file/?id=' + str(id)```下载
+* URL为下载链接，可以直接访问下载，不过也可以利用```域名 + '/api/abacus/download_file/?id=' + str(id)```下载，例如```http://127.0.0.1:8000/api/abacus/download_file/?id=888```
 ----
 
 ### GET /api/abacus/download_file/
@@ -160,7 +173,7 @@ $.ajax({
  * 返回：
    - 成功:
    ```python
-   # 当abacus.tag为空串时，filename将会为'download.zip'，其余情况不会对其进行文件名是否合法的检查
+   # 当abacus.tag为空串时，filename将会为'download.pdb'，其余情况不会对其进行文件名是否合法的检查
    file_name = abacus.tag + '.pdb'
    HttpResopnse(file_stream, content_type='APPLICATION/OCTET-STREAM')
    ```
