@@ -20,6 +20,10 @@
         id: Number,
         username: String
     },
+    post_set!:
+    [
+        URL
+    ]
     content_data&: Article,
     brick!: URL, //指向该Experience所属Brick的detail-view的api url
     brick_id*&: Number,
@@ -266,7 +270,9 @@ posts（即为之前前端说的comments）
         "id": 32,
         "username": "abc"
     },
-	"up_vote_num": 2,
+    "brick": "http://testserver/api/forum/bricks/18/",
+	"post_set": [],
+    "up_vote_num": 2,
     "up_vote_users": [
         {
             "id": 33,
@@ -277,7 +283,6 @@ posts（即为之前前端说的comments）
             "username": "bbb"
         }
     ],
-    "brick": "http://testserver/api/forum/bricks/18/",
     "title": "hhh",
     "author_name": "abc",
     "pub_time": "2017-08-10"
@@ -363,54 +368,74 @@ posts（即为之前前端说的comments）
 
 ```json
 {
-            "id": 75,
-            "api_url": "http://testserver/api/forum/bricks/75/",
-            "document": "http://testserver/api/forum/articles/67/",
-            "watch_users": [],
-            "experience_set": [
-                "http://testserver/api/forum/experiences/48/",
-                "http://testserver/api/forum/experiences/49/"
-            ],
-            "seqFeatures": [
-                "http://testserver/api/forum/seq_features/108/",
-                "http://testserver/api/forum/seq_features/109/",
-                "http://testserver/api/forum/seq_features/110/",
-                "http://testserver/api/forum/seq_features/111/",
-                "http://testserver/api/forum/seq_features/112/",
-                "http://testserver/api/forum/seq_features/113/",
-                "http://testserver/api/forum/seq_features/114/",
-                "http://testserver/api/forum/seq_features/115/",
-                "http://testserver/api/forum/seq_features/116/",
-                "http://testserver/api/forum/seq_features/117/"
-            ],
-            "name": "E0240",
-            "designer": "Jennifer Braff",
-            "group_name": "Antiquity",
-            "part_type": "Reporter",
-            "nickname": "GFP report",
-            "part_status": "Released HQ 2013",
-            "sample_status": "Sample In stock",
-            "experience_status": "1 Registry Star",
-            "use_num": 256,
-            "twin_num": 2,
-            "assembly_compatibility": "[true, true, true, true, true, false]",
-            "parameters": "[[\"emission\", \"Green\"], [\"excitation\", \"\"], [\"tag\", \"None\"]]",
-            "categories": "//classic/reporter/ret\n//plasmid/measurement",
-            "sequence_a": "tcacacaggaaa...",
-            "sequence_b": "agtgtgtccttt...",
-            "sub_parts": "B0032,E0040,B0010,B0012",
-			"rate_score": 2.5,
-			"rate_num": 2,
- 		    "rate_users": [
-			{
-				"id": 33,
-				"username": "fff"
-			},
-	        {
-	            "id": 34,
-	            "username": "bbb"
-	        }
-	    ],
+    "id": 397,
+    "api_url": "http://testserver/api/forum/bricks/397/",
+    "document": {
+        "text": "  \nGFP generator\n\nB0032.E0040.B0015\n\n  \n\n### Usage and Biology\n\ngfp tri-part; medium rbs\n\n  \n\n" //之后后端会消除空行
+    },
+    "watch_users": [],
+    "rate_users": [
+        {
+            "id": 33,
+            "username": "fff"
+        },
+        {
+            "id": 34,
+            "username": "bbb"
+        }
+    ],
+    "experience_set": [
+        "http://testserver/api/forum/experiences/372/",
+        "http://testserver/api/forum/experiences/373/"
+    ],
+    "seqFeatures": [
+        {
+            "id": 1368,
+            "brick": "http://testserver/api/forum/bricks/397/",
+            "feature_type": "brick",
+            "start_loc": 20,
+            "end_loc": 739,
+            "name": "E0040",
+            "reserve": false
+        },
+        {
+            "id": 1369,
+            "brick": "http://testserver/api/forum/bricks/397/",
+            "feature_type": "brick",
+            "start_loc": 748,
+            "end_loc": 827,
+            "name": "B0010",
+            "reserve": false
+        },
+        {
+            "id": 1370,
+            "brick": "http://testserver/api/forum/bricks/397/",
+            "feature_type": "brick",
+            "start_loc": 836,
+            "end_loc": 876,
+            "name": "B0012",
+            "reserve": false
+        },
+        ...
+    ],
+    "name": "E0240",
+    "designer": "Jennifer Braff",
+    "group_name": "Antiquity",
+    "part_type": "Reporter",
+    "nickname": "GFP report",
+    "part_status": "Released HQ 2013",
+    "sample_status": "Sample In stock",
+    "experience_status": "1 Registry Star",
+    "use_num": 256,
+    "twin_num": 2,
+    "assembly_compatibility": "[true, true, true, true, true, false]",
+    "parameters": "[[\"emission\", \"Green\"], [\"excitation\", \"\"], [\"tag\", \"None\"]]",
+    "categories": "//classic/reporter/ret\n//plasmid/measurement",
+    "sequence_a": "tcacaca...",
+    "sequence_b": "agtgtgt...",
+    "sub_parts": "B0032,E0040,B0010,B0012",
+    "rate_score": "2.7",
+    "rate_num": 0
 }
 ```
 
