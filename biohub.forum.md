@@ -14,7 +14,7 @@
 ```javascript
 {
     api_url!: URL,
-    content!: URL, //指向Article的detail-view的api url
+    content: Article,
     author!: //如果为null则表示作者来自iGEM官网，非空则表示是本站作者
     {
         id: Number,
@@ -24,7 +24,6 @@
     [
         URL
     ]
-    content_data&: Article,
     brick!: URL, //指向该Experience所属Brick的detail-view的api url
     brick_id*&: Number,
     title: String, //可为空
@@ -263,16 +262,17 @@ posts（即为之前前端说的comments）
 
 ```json
 {
-    "id": 21,
-    "api_url": "http://testserver/api/forum/experiences/21/",
-    "content": "http://testserver/api/forum/articles/22/",
+    "id": 410,
+    "api_url": "http://testserver/api/forum/experiences/410/",
+    "content": {
+        "text": "hahaha"
+    },
     "author": {
-        "id": 32,
+        "id": 307,
         "username": "abc"
     },
-    "brick": "http://testserver/api/forum/bricks/18/",
-	"post_set": [],
-    "up_vote_num": 2,
+    "brick": "http://testserver/api/forum/bricks/429/",
+    "post_set": [],
     "up_vote_users": [
         {
             "id": 33,
@@ -283,9 +283,10 @@ posts（即为之前前端说的comments）
             "username": "bbb"
         }
     ],
-    "title": "hhh",
+    "title": "f**k",
     "author_name": "abc",
-    "pub_time": "2017-08-10"
+    "pub_time": "2017-08-17",
+    "up_vote_num": 0
 }
 ```
 
