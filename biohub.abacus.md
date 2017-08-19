@@ -26,12 +26,12 @@
 
 ```javascript
 {
-    id!:Number
+    id!:Integer
     tag:String | ''
     descriable:String | ''
     create_date!:DataTime
     shared:Boolean
-    status!:Number
+    status!:Integer
 }
 ```
 
@@ -77,7 +77,7 @@ js文件数据部分示例：
 $.ajax({
          "data":'{
             "data":[[
-                    tag,descriable,shared,calculate(Boolean),has_file(Boolean)
+                    tag(String),descriable(String),shared(Boolean),calculate(Boolean),has_file(Boolean)
                     ],
                     ...
                    ]
@@ -110,7 +110,7 @@ js文件数据部分示例：
 $.ajax({
          "data":'{
             "data":[[
-                    id,tag,descriable,shared,calculate(Boolean),has_file(Boolean)
+                    id(Integer),tag(String),descriable(String),shared(String),calculate(Boolean),has_file(Boolean)
                     ],
                     ...
                    ]
@@ -143,9 +143,8 @@ js文件数据部分示例：
 $.ajax({
          "data":'{
             "method":METHOD(String)
-            "data":id(Number Array)
+            "data":[id0, id1, id2, ...]
          }'  #json格式
-         "files":[file1, file2, ...]
 
 METHOD 可以为：['get_download', 'get_status', 'calculate', 'delete', 'list', ]
 当METHOD = 'list'时 : data数据域虽无用但不能没有！
