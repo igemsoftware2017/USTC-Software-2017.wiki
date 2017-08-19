@@ -65,7 +65,7 @@
 返回abacus主键面
 
 ### POST /api/abacus/upload/
-上传文件。需以 ```multipart/form-data``` 的形式提交，文件的字段名为 ```file```。允许多文件上传
+上传文件。需以 ```multipart/form-data``` 的形式提交，文件的字段名为 ```file```。允许多文件上传无文件应置None
 示例表单：
 ```
 <form action="#" method="post" enctype="multipart/form-data">
@@ -77,7 +77,7 @@ js文件数据部分示例：
 $.ajax({
          "data":'{
             "data":[[
-                    tag,descriable,shared,calculate(Boolean)
+                    tag,descriable,shared,calculate(Boolean),has_file(Boolean)
                     ],
                     ...
                    ]
@@ -110,7 +110,7 @@ js文件数据部分示例：
 $.ajax({
          "data":'{
             "data":[[
-                    id,tag,descriable,shared,calculate(Boolean)
+                    id,tag,descriable,shared,calculate(Boolean),has_file(Boolean)
                     ],
                     ...
                    ]
@@ -153,11 +153,11 @@ METHOD 可以为：['get_download', 'get_status', 'calculate', 'delete', 'list',
 
 |METHOD|请求类型|功能|返回值|示例|
 |:--------|:--------|:--------|:--------|:--------|
-|get_download|```METHOD.GET```|获得下载地址，返回的地址被quote，访问时需要unquote|```{'data' : [[INDEX(Integer), ID(Integer), SUCCESS(Boolean), URL(String), ERRORMSG(String)], ]}```|```http://localhost:8000/api/download_file/?id=888``` <br /> ```http%3A//localhost%3A8000/api/download_file/%3Fid%3D888```
-|get_status|```METHOD.GET```|查询当前状态|```{'data' : [[INDEX(Integer), ID(Integer), SUCCESS(Boolean), STATUS(Integer), ERRORMSG(String)], ]}```|
-|calculate|```METHOD.POST```|请求计算|```{'data' : [[INDEX(Integer), ID(Integer), SUCCESS(Boolean),  STATUS(Integer), ERRORMSG(String)], ]}```|
-|delete|```METHOD.POST```|删除|```{'data' : [[INDEX(Integer), ID(Integer), SUCCESS(Boolean),  STATUS(Integer), ERRORMSG(String)], ]}```|
-|list|```METHOD.GET```|获取所有ABACUS信息，按时间排序，最后添加的在最前面|```{'data' : [[INDEX(Integer), ID(Integer), SUCCESS(Boolean), STATUS(Integer), TAG(String), DESCRIABLE(String), CREATE_DATE(Date)], SHARED(Boolean), ERRORMSG(String)], ]}```|
+|get_download|```METHOD.GET,METHOD.POST```|获得下载地址，返回的地址被quote，访问时需要unquote|```{'data' : [[INDEX(Integer), ID(Integer), SUCCESS(Boolean), URL(String), ERRORMSG(String)], ]}```|```http://localhost:8000/api/download_file/?id=888``` <br /> ```http%3A//localhost%3A8000/api/download_file/%3Fid%3D888```
+|get_status|```METHOD.GET,METHOD.POST```|查询当前状态|```{'data' : [[INDEX(Integer), ID(Integer), SUCCESS(Boolean), STATUS(Integer), ERRORMSG(String)], ]}```|
+|calculate|```METHOD.GET,METHOD.POST```|请求计算|```{'data' : [[INDEX(Integer), ID(Integer), SUCCESS(Boolean),  STATUS(Integer), ERRORMSG(String)], ]}```|
+|delete|```METHOD.GET,METHOD.POST```|删除|```{'data' : [[INDEX(Integer), ID(Integer), SUCCESS(Boolean),  STATUS(Integer), ERRORMSG(String)], ]}```|
+|list|```METHOD.GET,METHOD.POST```|获取所有ABACUS信息，按时间排序，最后添加的在最前面|```{'data' : [[INDEX(Integer), ID(Integer), SUCCESS(Boolean), STATUS(Integer), TAG(String), DESCRIABLE(String), CREATE_DATE(Date)], SHARED(Boolean), ERRORMSG(String)], ]}```|
 
 * URL为下载链接，可以直接访问下载，不过也可以利用```域名 + '/api/abacus/download_file/?id=' + str(id)```下载，例如```http://127.0.0.1:8000/api/abacus/download_file/?id=888```
 ----
