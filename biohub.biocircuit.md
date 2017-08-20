@@ -35,7 +35,7 @@ Note：下列文件目前均位于biohub/biocircuit/文件夹
 
 提供两个变量，GatesJsonFile指示gate_lizhi.json的绝对路径，GatesPyFile指示biogate.py的绝对路径。
 
-提供一个函数，update_d_gate()由gate_lizhi.json生成或更新biogate.py。初次运行时会根据给定路径自动更新，此后更新后需要重启。
+提供一个函数，update_d_gate()由gate_lizhi.json生成或更新biogate.py。初次运行时会根据给定路径自动更新。
 
 #### compile_espresso.py
 
@@ -68,6 +68,8 @@ base url: /api/biocircuit/
 
 信息格式：json
 
+register name: biocircuit-build
+
 url: ^biocircuit/(?P<string>.+)/$
 
 url内参数： string: 真值表，必须是2^n位字符串，1和0表示True与False，其他表示未定结果。
@@ -98,6 +100,8 @@ GET /api/biocircuit/biocircuit/011-/
 
 支持请求：POST
 
+register name: biocircuit-score
+
 url: ^score/$
 
 参数：{
@@ -120,6 +124,8 @@ response：
 ## gates
 
 支持请求：GET
+
+register name: biocircuit-gates
 
 url: ^gates/$
 
