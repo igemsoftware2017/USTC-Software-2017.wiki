@@ -9,7 +9,6 @@ __Note__: Biobrick只读，不可更改。如果需要加入更改功能以后�
 serializer.data的fields: {
 
 * part_name
->>>>>>> bec5e52474598f0ff64b06d30106adb4bcf34821
 * sequence: DNA序列
 * short\_desc: 短描述
 * description: 长描述，虽然有些biobrick的description比short\_desc还短
