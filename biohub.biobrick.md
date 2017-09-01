@@ -62,7 +62,7 @@ method: get
 
 返回格式:
 
-若成功: 状态码200, 格式同[serializer](#)
+若成功: 状态码200, 格式同[serializer](#serializer)
 
 若不成功: 状态码视情况而定……{
 
@@ -105,6 +105,6 @@ method: get
 * sequence
 * highlight: 可选。如果提供该变量，无论值为什么都会进行高亮
 
-返回格式: 类似[list](#)。
+返回格式: 类似[list](#list)。
 
 区别在于访问成功时，如果q拼写错误，response.data中会有suggestion域，推荐正确的拼写。
