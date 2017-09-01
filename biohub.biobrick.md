@@ -6,13 +6,17 @@ __Note__: Biobrick只读，不可更改。如果需要加入更改功能以后�
 
 ## serializer
 
-serializer.data的fields:
-* part\_name
+serializer.data的fields: {
+
+* part_name
+>>>>>>> bec5e52474598f0ff64b06d30106adb4bcf34821
 * sequence: DNA序列
 * short\_desc: 短描述
 * description: 长描述，虽然有些biobrick的description比short\_desc还短
 * uses: 使用数
 * urlset: 一个字典，包含三个keys: part, related\_parts与gb\_download。其中urlset['part']是biobrick在parts.igem.org官网的url。
+
+}
 
 **Modify:** 不再提供单独的highlight域，而是直接返回highlight结果。
 
@@ -30,12 +34,20 @@ method: get
 * order: 可选，表示biobricks排列顺序。可选值为'part\_name'（按照biobrick名字排序），'-uses'（按照uses降序排序）。默认值为'part\_name'
 * page: 表示页数。如无此参数默认为第一页。
 
-返回格式: {
+返回格式: 
+
+若成功: 状态码200, {
 
 * count: biobricks个数
 * next: 下一页
 * previous: 前一页
 * results: 一个列表，每一项均为serializer序列化后的data
+
+}
+
+若不成功: 状态码视情况而定……{
+
+* detail: 出错信息
 
 }
 
@@ -51,7 +63,15 @@ method: get
 
 参数: 没参数
 
-返回格式: 同serializer
+返回格式:
+
+若成功: 状态码200, 格式同[serializer](#serializer)
+
+若不成功: 状态码视情况而定……{
+
+* detail: 出错信息
+
+}
 
 ## search
 
@@ -68,8 +88,8 @@ search只有在正确安装elasticsearch的情况下才可以使用。elasticsea
 我没有经过非常精确的测试，但是感觉上看搜索一次大概1~3s。
 
 ### 功能: 
-* 可以对part\_name、sequence进行严格搜索
-* 可以对short\_desc与description进行模糊搜索，并支持效果并不好的高亮
+* 可以对part\_name与short\_desc进行模糊搜索，优先搜索part\_name
+* 支持高亮
 * 可以给定显示顺序
 * 可以给出拼写建议
 
@@ -88,8 +108,9 @@ method: get
 * sequence
 * highlight: 可选。如果提供该变量，无论值为什么都会进行高亮
 
-返回格式: 类似list。
+返回格式: 类似[list](#list)。
 
-如果提供了highlight参数，结果中的part\_name与short\_desc会被标签<div class="highlighted">及</div>标记高亮。
+访问成功条件下，有以下区别：
 
-如果q拼写错误，response.data中会有suggestion域，推荐正确的拼写
+* 如果提供了highlight参数，结果中的part\_name与short\_desc会被标签<div class="highlighted">及</div>标记高亮。
+* 如果q拼写错误，response.data中会有suggestion域，推荐正确的拼写。
