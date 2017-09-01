@@ -85,8 +85,7 @@ search只有在正确安装elasticsearch的情况下才可以使用。elasticsea
 我没有经过非常精确的测试，但是感觉上看搜索一次大概1~3s。
 
 ### 功能: 
-* 可以对part_name、sequence进行严格搜索
-* 可以对short_desc与description进行模糊搜索，并支持效果并不好的高亮
+* 可以对part_name与short_desc进行模糊搜索，优先搜索part_name，并支持效果并不好的高亮
 * 可以给定显示顺序
 * 可以给出拼写建议
 
