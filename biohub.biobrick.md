@@ -8,7 +8,7 @@ __Note__: Biobrick只读，不可更改。如果需要加入更改功能以后�
 
 serializer.data的fields: {
 
-* part_name
+* part\_name
 * sequence: DNA序列
 * short\_desc: 短描述
 * description: 长描述，虽然有些biobrick的description比short\_desc还短
@@ -54,7 +54,7 @@ method: get
 
 功能: 通过pk（即part\_id）检索某个biobrick，似乎更没有什么用的功能。
 
-url: /api/biobrick/<pk>/
+url: /api/biobricks/<pk>/
 
 register name: api:biobrick:biobrick-detail
 
@@ -94,7 +94,7 @@ search只有在正确安装elasticsearch的情况下才可以使用。elasticsea
 
 后端实现: 使用haystack框架与elasticsearch后端。原本使用whoosh，但whoosh太慢。后期可能会尝试其他后端
 
-url: /api/biobrick/search/
+url: /api/biobricks/search/
 
 register name: api:biobrick:biobrick-search
 
@@ -103,8 +103,6 @@ method: get
 参数:
 * order: 可选。默认为按照相关度排序。可选值为'part\_name'与'-uses'
 * q: 在short\_desc与description中查询，支持高级查询语法
-* part\_name
-* sequence
 * highlight: 可选。如果提供该变量，无论值为什么都会进行高亮
 
 返回格式: 类似[list](#list)。
