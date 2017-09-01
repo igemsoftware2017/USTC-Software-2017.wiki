@@ -111,5 +111,5 @@ method: get
 
 访问成功条件下，有以下区别：
 
-* 如果提供了highlight参数，结果中的part\_name与short\_desc会被标签<div class="highlighted">及</div>标记高亮。
+* 如果提供了highlight参数，结果中的part\_name与short\_desc会被标签`<div class="highlighted">`及`</div>`标记高亮。
 * 如果q拼写错误，response.data中会有suggestion域，推荐正确的拼写。
