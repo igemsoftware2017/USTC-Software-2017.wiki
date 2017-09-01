@@ -6,7 +6,8 @@ __Note__: Biobrick只读，不可更改。如果需要加入更改功能以后�
 
 ## serializer
 
-serializer.data的fields:
+serializer.data的fields: {
+
 * part_name
 * sequence: DNA序列
 * short_desc: 短描述
@@ -15,6 +16,7 @@ serializer.data的fields:
 * urlset: 一个字典，包含三个keys: part, related_parts与gb_download。其中urlset['part']是biobrick在parts.igem.org官网的url。
 * highlighted: 一个列表。在要求高亮的时候会包含一个字符串，表示高亮后的内容。
 
+}
 
 ## list
 
@@ -29,12 +31,20 @@ method: get
 参数:
 * order: 可选，表示biobricks排列顺序。可选值为'part_name'（按照biobrick名字排序），'-uses'（按照uses降序排序）。默认值为'part_name'
 
-返回格式: {
+返回格式: 
+
+若成功: 状态码200, {
 
 * count: biobricks个数
 * next: 下一页
 * previous: 前一页
 * results: 一个列表，每一项均为serializer序列化后的data
+
+}
+
+若不成功: 状态码视情况而定……{
+
+* detail: 出错信息
 
 }
 
@@ -50,7 +60,15 @@ method: get
 
 参数: 没参数
 
-返回格式: 同serializer
+返回格式:
+
+若成功: 状态码200, 格式同[serializer](#)
+
+若不成功: 状态码视情况而定……{
+
+* detail: 出错信息
+
+}
 
 ## search
 
@@ -87,4 +105,6 @@ method: get
 * sequence
 * highlight: 可选。如果提供该变量，无论值为什么都会进行高亮
 
-返回格式: 类似list。唯一区别在于如果q拼写错误，response.data中会有suggestion域，推荐正确的拼写
+返回格式: 类似[list](#)。
+
+区别在于访问成功时，如果q拼写错误，response.data中会有suggestion域，推荐正确的拼写。
