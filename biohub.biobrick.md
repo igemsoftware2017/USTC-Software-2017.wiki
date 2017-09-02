@@ -13,11 +13,12 @@ serializer.data的fields: {
 * short\_desc: 短描述
 * description: 长描述，虽然有些biobrick的description比short\_desc还短
 * uses: 使用数
+* seq\_edit\_cache: 与官网相同的ruler与assembly compatibility的html信息，未经修改
 * urlset: 一个字典，包含三个keys: part, related\_parts与gb\_download。其中urlset['part']是biobrick在parts.igem.org官网的url。
 
 }
 
-**Modify:** 不再提供单独的highlight域，而是直接返回highlight结果。
+**API Modify:** 不再提供单独的highlight域，而是直接返回highlight结果。
 
 ## list
 
@@ -111,3 +112,5 @@ method: get
 
 * 如果提供了highlight参数，结果中的part\_name与short\_desc会被标签`<div class="highlighted">`及`</div>`标记高亮。
 * 如果q拼写错误，response.data中会有suggestion域，推荐正确的拼写。
+
+**Backend Modify:** index中仅保存搜索与排序相关的part\_name、short\_desc与uses三个字段，其他字段每次从数据库中提取；通过load\_all()方法可提高访问数据库的效率；提取后将字段信息存储于cache中，timeout现在设置为**4min**。
