@@ -20,37 +20,6 @@ serializer.data的fields: {
 
 **API Modify:** 不再提供单独的highlight域，而是直接返回highlight结果。
 
-## list
-
-功能: 列出已有的biobricks。不知道这个功能有什么用，不想要可以去除。
-
-url: /api/biobricks/
-
-register name: api:biobrick:biobrick-list
-
-method: get
-
-参数:
-* order: 可选，表示biobricks排列顺序。可选值为'part\_name'（按照biobrick名字排序），'-uses'（按照uses降序排序）。默认值为'part\_name'
-* page: 表示页数。如无此参数默认为第一页。
-
-返回格式: 
-
-若成功: 状态码200, {
-
-* count: biobricks个数
-* next: 下一页
-* previous: 前一页
-* results: 一个列表，每一项均为serializer序列化后的data
-
-}
-
-若不成功: 状态码视情况而定……{
-
-* detail: 出错信息
-
-}
-
 ## retrieve
 
 功能: 通过pk（即part\_id）检索某个biobrick，似乎更没有什么用的功能。
@@ -66,6 +35,38 @@ method: get
 返回格式:
 
 若成功: 状态码200, 格式同[serializer](#serializer)
+
+若不成功: 状态码视情况而定……{
+
+* detail: 出错信息
+
+}
+
+## list
+
+功能: 列出已有的biobricks。不知道这个功能有什么用，不想要可以去除。
+
+url: /api/biobricks/
+
+register name: api:biobrick:biobrick-list
+
+method: get
+
+参数:
+* order: 可选，表示biobricks排列顺序。可选值为'part\_name'（按照biobrick名字排序），'-uses'（按照uses降序排序）。默认值为'part\_name'
+* page: 表示页数。如无此参数默认为第一页。
+* pagesize: 自定义返回结果个数，要求为正整数，若提供值无效或未提供则采用默认值20。最大值为50，若提供值大于50则采用最大值50。
+
+返回格式: 
+
+若成功: 状态码200, {
+
+* count: biobricks个数
+* next: 下一页
+* previous: 前一页
+* results: 一个列表，每一项均为serializer序列化后的data
+
+}
 
 若不成功: 状态码视情况而定……{
 
@@ -101,7 +102,9 @@ register name: api:biobrick:biobrick-search
 
 method: get
 
-参数:
+API与list基本一致。
+
+不一致的参数:
 * order: 可选。默认为按照相关度排序。可选值为'part\_name'与'-uses'
 * q: 在short\_desc与description中查询，支持高级查询语法
 * highlight: 可选。如果提供该变量，无论值为什么都会进行高亮
@@ -113,4 +116,8 @@ method: get
 * 如果提供了highlight参数，结果中的part\_name与short\_desc会被标签`<div class="highlighted">`及`</div>`标记高亮。
 * 如果q拼写错误，response.data中会有suggestion域，推荐正确的拼写。
 
-**Backend Modify:** index中仅保存搜索与排序相关的part\_name、short\_desc与uses三个字段，其他字段每次从数据库中提取；通过load\_all()方法可提高访问数据库的效率；提取后将字段信息存储于cache中，timeout现在设置为**4min**。
+**Backend Modify:**
+
+index中仅保存搜索与排序相关的part\_name、short\_desc与uses三个字段，其他字段每次从数据库中提取；通过load\_all()方法可提高访问数据库的效率；提取后将字段信息存储于cache中，timeout现在设置为**4min**。
+
+由于search功能需要访问数据库，因此test中不可以再将test database与indexes分离开来。
