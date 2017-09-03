@@ -13,7 +13,6 @@ __Note__: Biobrick只读，不可更改。如果需要加入更改功能以后�
 * `short_desc`: 短描述
 * `description`: 长描述，虽然有些 biobrick 的 `description` 比 `short_desc` 还短
 * `uses`: 使用数
-* `seq_edit_cache`: 与官网相同的 ruler 与 assembly compatibility 的 html 信息，未经修改
 * `urlset`: 一个字典，包含三个 keys: `part`, `related_parts` 与 `gb_download`。其中 `urlset['part']`是 biobrick 在 parts.igem.org 官网的 url。
 
 **API Modify:** 不再提供单独的 highlight 域，而是直接返回 highlight 结果。
@@ -39,6 +38,45 @@ method: get
 ```javascript
 {
     detail: String // 出错信息
+}
+```
+
+## type Biobrick
+
+```javascript
+{
+    part_name: String,
+    sequence: String,
+    short_desc: String,
+    description: String,
+    uses: Number,
+    urlset: {
+        part: URL, // 官网 Part URL
+        related_parts: URL,
+        gb_download: URL // .gb 文件 URL
+    },
+    ac: { // RFC 标准
+        10: Boolean,
+        12: Boolean,
+        21: Boolean,
+        23: Boolean,
+        25: Boolean,
+        1000: Boolean
+    },
+    ruler: {
+        seq_features: Array of {
+            type: String,
+            first: Number,
+            last: Number,
+            label: String,
+            reverse: Number
+        },
+        sub_parts: Array of {
+            id: Number,
+            short_name: String,
+            nick_name: String
+        }
+    }
 }
 ```
 
@@ -88,6 +126,8 @@ method: get
 search 只有在正确安装 elasticsearch 的情况下才可以使用。elasticsearch 要求 <=2.x（3.x不被支持）。推荐按照 elasticsearch 官网方式安装。
 
 安装 elasticsearch 之后，需要在 http://127.0.0.1:9200/ 运行 elasticsearch。这也是 elasticsearch 的默认端口。由于 elasticsearch 运行端口自由度很高，将来可以考虑将程序内 elasticsearch 端口设置作为可自定义的设置项。
+
+**创建索引之前需要为数据库打补丁，命令为 `python biohub/biobrick/bin/fixtures.py`，用法参见 `--help`。**
 
 为了搜索，需要建立索引。命令为 `python manage.py update_index`。在我的电脑上大概需要 5min。
 
