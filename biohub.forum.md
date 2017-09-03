@@ -146,7 +146,7 @@ experience下的评论。
         intro!?: String,
         score!?: String,
     },
-    type!: String,
+    type!: Enum('Experience', 'Comment', 'Star', 'Rating', 'Watch'),
     acttime!: DateTime
 }
 ```
@@ -155,7 +155,7 @@ experience下的评论。
 
 # API
 
-## API\<post\> /api/forum/posts
+## API\<post\> /api/forum/posts/
 
 posts（即为之前前端说的comments）
 
@@ -228,9 +228,9 @@ posts（即为之前前端说的comments）
 
 **Output**
 
-`Page<Post>` 
+`Page<Post>`
 
-## API\<experience\> /api/forum/experiences
+## API\<experience\> /api/forum/experiences/
 
 **Filters**
 
@@ -242,7 +242,7 @@ posts（即为之前前端说的comments）
 
   **Filters**
 
-  - `short` 
+  - `short`
 
     为`true`时，只返回每条experience的id, title, author_name, author,  api\_url, brick（为对应的URL）。
 
@@ -290,7 +290,7 @@ posts（即为之前前端说的comments）
 }
 ```
 
-### `POST` /api/forum/experiences/\<experience\_id\>/up_vote
+### `POST` /api/forum/experiences/\<experience\_id\>/up_vote/
 
 对id为experience\_id的experience点赞。需要登录。
 
@@ -299,7 +299,7 @@ posts（即为之前前端说的comments）
 - 200.成功
 - 400.失败(如给自己点赞、当前用户已投票)
 
-### `POST` /api/forum/experiences/\<experience\_id\>/cancel\_up\_vote
+### `POST` /api/forum/experiences/\<experience\_id\>/cancel\_up\_vote/
 
 对id为experience\_id的experience取消点赞。需要登录。
 
@@ -317,7 +317,7 @@ posts（即为之前前端说的comments）
 
 - `author` 值为用户名，将queryset限定为author指定的用户所发表的
 
-- `short` 
+- `short`
 
   为`true`时，只返回每条experience的id, title, author_name, author,  api\_url。
 
@@ -327,7 +327,7 @@ posts（即为之前前端说的comments）
 
 `Page<experience>`
 
-## API \<Bricks\> /api/forum/bricks
+## API \<Bricks\> /api/forum/bricks/
 
 **Operations**
 
@@ -339,7 +339,7 @@ posts（即为之前前端说的comments）
 
  	 	**注**：`name`不包含`BBa_`。
 
-	- `short` 
+	- `short`
 
   		为`true`时，只返回每个Brick的id, name, api\_url。
 
@@ -367,7 +367,7 @@ posts（即为之前前端说的comments）
 
 以下是测试中`retrieve`方法返回的response内容供参考：
 
-```json
+```javascript
 {
     "id": 397,
     "api_url": "http://testserver/api/forum/bricks/397/",
@@ -460,7 +460,7 @@ posts（即为之前前端说的comments）
 
 500 -> 爬取过程中出错
 
-### `POST` /api/forum/bricks/\<brick\_id\>/rate
+### `POST` /api/forum/bricks/\<brick\_id\>/rate/
 
 为id为brick\_id的brick打分。
 
@@ -480,7 +480,7 @@ posts（即为之前前端说的comments）
 
 200 -> `OK`
 
-### `POST` /api/forum/bricks/\<brick\_id\>/watch
+### `POST` /api/forum/bricks/\<brick\_id\>/watch/
 
 关注某个Brick。
 
@@ -490,7 +490,7 @@ posts（即为之前前端说的comments）
 
 400 -> `Fail` （可能之前已经watch）
 
-### `POST` /api/forum/bricks/\<brick\_id\>/cancel_watch
+### `POST` /api/forum/bricks/\<brick\_id\>/cancel_watch/
 
 取消关注某个Brick
 
@@ -508,7 +508,7 @@ posts（即为之前前端说的comments）
 
 - `username` **必填**。 值为用户名，限定为返回author指定的用户所关注的Brick。
 
-- `short` 
+- `short`
 
   为`true`时，只返回每个Brick的id, name, api\_url。
 
@@ -562,6 +562,9 @@ posts（即为之前前端说的comments）
 	**Filters**
 
 	- `user` 筛选获取用户名为user的所有activity。
+    - `type` 筛选 type 为指定类型的 activity，多个 type 用逗号分割，大小写敏感。
+
+  示例 `GET /api/activities/?user=user1&type=Rating,Watch`
 
 **Output**
 
@@ -680,7 +683,7 @@ posts（即为之前前端说的comments）
 
       _Public_:
 
-      - **Bool** ispart 标记是Part还是Device 
+      - **Bool** ispart 标记是Part还是Device
       - **text[title]** name
       - **Foreign Key** owner
       - **ManytoMany Field** followers
@@ -842,8 +845,3 @@ posts（即为之前前端说的comments）
     当studio有save的时候触发，判断studio的users、administrator是否为空，如果为空，删除掉studio。
 
     **注意：admin采用remove方式退出studio的时候，如admin.studios\_from\_admin.remove(studio)，须加上bulk=False参数，确保post\_save信号被触发。即改为：admin.studios\_from\_admin.remove(studio, bulk=False)。如果不是admin，而是普通的user，不用加这个参数。**
-
-
-
-
-
