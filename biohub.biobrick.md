@@ -74,8 +74,10 @@ method: get
         sub_parts: Array of {
             id: Number,
             short_name: String,
-            nick_name: String
-        }
+            nick_name: String,
+            icon_url: URL
+        },
+        part_id: Number
     }
 }
 ```
