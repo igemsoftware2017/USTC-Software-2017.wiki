@@ -460,6 +460,25 @@ posts（即为之前前端说的comments）
 
 500 -> 爬取过程中出错
 
+### `POST` /api/forum/bricks/\<brick\_id\>/star/
+
+star 此 brick。
+
+**Output**
+
+ + 400 -> `Fail` （失败，已 star）
+ + 200 -> `OK`
+
+### `POST` /api/forum/bricks/\<brick\_id\>/unstar/
+
+unstar 此 brick。
+
+**Output**
+
+ + 400 -> `Fail` （失败，未 star）
+ + 200 -> `OK`
+
+
 ### `POST` /api/forum/bricks/\<brick\_id\>/rate/
 
 为id为brick\_id的brick打分。
@@ -472,13 +491,25 @@ posts（即为之前前端说的comments）
 }
 ```
 
+### `GET` /api/forum/bricks/\<brick\_id\>/watched_users/
+### `GET` /api/forum/bricks/\<brick\_id\>/starred_users/
+### `GET` /api/forum/bricks/\<brick\_id\>/rated_users/
 
+获得相关用户的列表，支持分页。
 
 **Output**
 
-400 -> `Fail`（可能数据格式错误）
+ + 200 -> `Page<User>`
 
-200 -> `OK`
+### `GET` /api/users/(\<id\>|me|n:\<username\>)/watched_bricks/
+### `GET` /api/users/(\<id\>|me|n:\<username\>)/starred_bricks/
+### `GET` /api/users/(\<id\>|me|n:\<username\>)/rated_bricks/
+
+获得某用户相关的 bricks，支持分页。
+
+**Output**
+
+ + 200 -> `Page<Brick>`
 
 ### `POST` /api/forum/bricks/\<brick\_id\>/watch/
 
