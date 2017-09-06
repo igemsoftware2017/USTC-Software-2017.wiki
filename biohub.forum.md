@@ -491,9 +491,9 @@ unstar 此 brick。
 }
 ```
 
-### `GET` /api/forum/bricks/\<brick\_id\>/watched_users/
-### `GET` /api/forum/bricks/\<brick\_id\>/starred_users/
-### `GET` /api/forum/bricks/\<brick\_id\>/rated_users/
+### `GET` /api/forum/bricks/\<brick\_id\>/watched\_users/
+### `GET` /api/forum/bricks/\<brick\_id\>/starred\_users/
+### `GET` /api/forum/bricks/\<brick\_id\>/rated\_users/
 
 获得相关用户的列表，支持分页。
 
@@ -501,9 +501,9 @@ unstar 此 brick。
 
  + 200 -> `Page<User>`
 
-### `GET` /api/users/(\<id\>|me|n:\<username\>)/watched_bricks/
-### `GET` /api/users/(\<id\>|me|n:\<username\>)/starred_bricks/
-### `GET` /api/users/(\<id\>|me|n:\<username\>)/rated_bricks/
+### `GET` /api/users/(\<id\>|me|n:\<username\>)/watched\_bricks/
+### `GET` /api/users/(\<id\>|me|n:\<username\>)/starred\_bricks/
+### `GET` /api/users/(\<id\>|me|n:\<username\>)/rated\_bricks/
 
 获得某用户相关的 bricks，支持分页。
 
@@ -793,7 +793,7 @@ unstar 此 brick。
       - **Integer** up_vote_num  点赞数
       - **Integer** down_vote_num  点踩数
       - **Bool** is_comment   是否是一个评论  （这个field不用管，会由__init__自动处理）
-      - **Foreign Key** reply_to  
+      - **Foreign Key** reply_to
           回复对象，指向Post（comment在Model层次其实也是一个Post）的外键。设置了related_name="comments"
 
 
