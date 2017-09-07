@@ -24,7 +24,7 @@
     [
         URL
     ]
-    brick!: URL, //指向该Experience所属Brick的detail-view的api url
+    brick!: Brick,
     brick_id*&: Number,
     title: String, //可为空
     author_name!: String, //当author为null时，这个可能有值（iGEM官网上的author信息）
@@ -46,7 +46,7 @@
 {
     api_url!: URL, //指向自身的URL
     document!: URL, //指向Article的detail-view的api url
-    watch_users!:
+    watch_users!: // ** DEPRECATING ** use standalone API instead
     [
         {
         id: Number,
@@ -79,7 +79,8 @@
     sub_parts!: String, //若为''则代表无sub_parts
     rate_score!: Float,
     rate_num!: Number,
-    rate_users!:
+    stars: Number,
+    rate_users!: // ** DEPRECATING ** use standalone API instead
     {
         id: Number,
         username: String,
@@ -111,7 +112,7 @@ experience下的评论。
         username: String
     }
     experience_id*&: Number, //只写，不会发送至前端
-    experience!: URL, //该Post所在的experience的detail-view api url
+    experience!: Experience,
     content*: String, //注意这里没有提供markdown支持
     update_time!: DateTime,
     pub_time!: DateTime,
