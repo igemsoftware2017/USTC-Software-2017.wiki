@@ -30,7 +30,7 @@
     author_name!: String, //当author为null时，这个可能有值（iGEM官网上的author信息）
 	pub_time!: DateTime,
     up_vote_num!: Number,
-	up_vote_users!:
+	up_vote_users!: // ** DEPRECATING ** Use standalone API instead
     [
         {
         id: Number,
@@ -46,21 +46,11 @@
 {
     api_url!: URL, //指向自身的URL
     document!: URL, //指向Article的detail-view的api url
-    watch_users!: // ** DEPRECATING ** use standalone API instead
-    [
-        {
-        id: Number,
-        username: String
-        }
-    ]
     experience_set!:
     [
         URL //experience detail-view的api url
     ]
-    seqFeatures!:
-    [
-        URL //seqFeature detail-view的api url
-    ]
+    seq_features!: Array of SeqFeature, // ** RENAMED **
     name!: String,
     designer!: String,
     group_name!: String,
@@ -80,11 +70,6 @@
     rate_score!: Float,
     rate_num!: Number,
     stars: Number,
-    rate_users!: // ** DEPRECATING ** use standalone API instead
-    {
-        id: Number,
-        username: String,
-    }
 }
 ```
 
@@ -125,7 +110,6 @@ experience下的评论。
 
 ```javascript
 {
-    brick!: URL, //拥有该feature的brick detail-view 的 api url
     feature_type!: String,
     start_loc!: Number,
     end_loc!: Number,
@@ -556,34 +540,6 @@ unstar 此 brick。
 **Operations**
 
 `retrieve`
-
-## API \<Sequence Features\> /api/seq\_features/
-
-**Filters**
-
-无
-
-**Operations**
-
-`retrieve`
-
-以下是测试中`retrieve`方法返回的response内容供参考：
-
-```json
-{
-    "id": 2,
-    "brick": "http://testserver/api/forum/bricks/2/",
-    "feature_type": "brick",
-    "start_loc": 166,
-    "end_loc": 963,
-    "name": "F1610",
-    "reserve": false
-}
-```
-
-### `GET` /api/forum/bricks/\<brick\_id\>/seq_features/
-
-获取id为brick\_id的某个brick下的所有seq_features。（不是URL，直接返回分页形式的数据）
 
 ## API \<Activity\> /api/activities/
 
