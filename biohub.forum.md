@@ -216,8 +216,8 @@ posts（即为之前前端说的comments）
 
 ## Experience 相关
 
-### API\<experience\> /api/forum/experiences/
-### /api/forum/bricks/\<brick\_id\>|\<brick\_name\>/experiences/
+### API\<Experience\> /api/forum/experiences/
+### API\<Experience\> /api/forum/bricks/\<brick\_id\>|\<brick\_name\>/experiences/
 
 **Filters**
 
@@ -278,7 +278,7 @@ posts（即为之前前端说的comments）
 ```
 
 ### `POST` /api/forum/experiences/\<experience\_id\>/up_vote/
-### /api/forum/bricks/\<brick\_id\>|\<brick\_name\>/experiences/\<experience\_id\>/up_vote/
+### `POST` /api/forum/bricks/\<brick\_id\>|\<brick\_name\>/experiences/\<experience\_id\>/up_vote/
 
 对id为experience\_id的experience点赞。需要登录。
 
@@ -288,7 +288,7 @@ posts（即为之前前端说的comments）
 - 400.失败(如给自己点赞、当前用户已投票)
 
 ### `POST` /api/forum/experiences/\<experience\_id\>/cancel\_up\_vote/
-### /api/forum/bricks/\<brick\_id\>|\<brick\_name\>/experiences/cancel\_up\_vote/
+### `POST` /api/forum/bricks/\<brick\_id\>|\<brick\_name\>/experiences/cancel\_up\_vote/
 
 对id为experience\_id的experience取消点赞。需要登录。
 
@@ -298,7 +298,7 @@ posts（即为之前前端说的comments）
 - 400.失败(自己之前没有投过)
 
 ### `POST` /api/forum/experiences/\<experience\_id\>/voted\_users/
-### /api/forum/bricks/\<brick\_id\>|\<brick\_name\>/experiences/voted\_users/
+### `POST` /api/forum/bricks/\<brick\_id\>|\<brick\_name\>/experiences/voted\_users/
 
 获得相关用户的列表，支持分页。
 
