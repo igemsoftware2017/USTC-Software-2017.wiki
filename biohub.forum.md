@@ -29,14 +29,7 @@
     title: String, //可为空
     author_name!: String, //当author为null时，这个可能有值（iGEM官网上的author信息）
 	pub_time!: DateTime,
-    up_vote_num!: Number,
-	up_vote_users!: // ** DEPRECATING ** Use standalone API instead
-    [
-        {
-        id: Number,
-        username: String
-        }
-    ]
+    up_vote_num!: Number
 }
 ```
 
@@ -114,7 +107,7 @@ experience下的评论。
     start_loc!: Number,
     end_loc!: Number,
     name!: String,
-    reserve!: Boolean
+    reverse!: Boolean
 }
 ```
 
@@ -140,7 +133,11 @@ experience下的评论。
 
 # API
 
-## API\<post\> /api/forum/posts/
+---
+
+## Post 相关
+
+### API\<post\> /api/forum/posts/
 
 posts（即为之前前端说的comments）
 
@@ -203,7 +200,7 @@ posts（即为之前前端说的comments）
 ```
 
 
-### `GET`/api/forum/experiences/\<experience\_id\>/posts/
+### `GET` /api/forum/experiences/\<experience\_id\>/posts/
 
 获取id为experience\_id的某篇experience下的所有posts。
 
@@ -215,7 +212,12 @@ posts（即为之前前端说的comments）
 
 `Page<Post>`
 
-## API\<experience\> /api/forum/experiences/
+---
+
+## Experience 相关
+
+### API\<experience\> /api/forum/experiences/
+### /api/forum/bricks/\<brick\_id\>|\<brick\_name\>/experiences/
 
 **Filters**
 
@@ -276,6 +278,7 @@ posts（即为之前前端说的comments）
 ```
 
 ### `POST` /api/forum/experiences/\<experience\_id\>/up_vote/
+### /api/forum/bricks/\<brick\_id\>|\<brick\_name\>/experiences/\<experience\_id\>/up_vote/
 
 对id为experience\_id的experience点赞。需要登录。
 
@@ -285,6 +288,7 @@ posts（即为之前前端说的comments）
 - 400.失败(如给自己点赞、当前用户已投票)
 
 ### `POST` /api/forum/experiences/\<experience\_id\>/cancel\_up\_vote/
+### /api/forum/bricks/\<brick\_id\>|\<brick\_name\>/experiences/cancel\_up\_vote/
 
 对id为experience\_id的experience取消点赞。需要登录。
 
@@ -293,26 +297,22 @@ posts（即为之前前端说的comments）
 - 200.成功
 - 400.失败(自己之前没有投过)
 
+### `POST` /api/forum/experiences/\<experience\_id\>/voted\_users/
+### /api/forum/bricks/\<brick\_id\>|\<brick\_name\>/experiences/voted\_users/
 
-### `GET` /api/forum/bricks/\<brick\_id\>/experiences/
-
-获取id为brick\_id的某篇brick下的experiences列表。
-
-**Filters**
-
-- `author` 值为用户名，将queryset限定为author指定的用户所发表的
-
-- `short`
-
-  为`true`时，只返回每条experience的id, title, author_name, author,  api\_url。
-
-  为`false`时，返回experience的全部内容。
+获得相关用户的列表，支持分页。
 
 **Output**
 
-`Page<experience>`
+ + 200 -> `Page<User>`
 
-## API \<Bricks\> /api/forum/bricks/
+---
+
+## Brick 相关
+
+### API \<Brick\> /api/forum/bricks/
+
+**Note** brick 可用 id 和 name 两种方式索引，当用 name 索引但未找到时，爬虫会出动。
 
 **Operations**
 
@@ -321,9 +321,6 @@ posts（即为之前前端说的comments）
 	**Filters**
 
 	- `name` 对应按关键字搜索Brick的功能。将过滤出名称以name开头的所有Brick。
-
- 	 	**注**：`name`不包含`BBa_`。
-
 	- `short`
 
   		为`true`时，只返回每个Brick的id, name, api\_url。
@@ -359,17 +356,6 @@ posts（即为之前前端说的comments）
     "document": {
         "text": "  \nGFP generator\n\nB0032.E0040.B0015\n\n  \n\n### Usage and Biology\n\ngfp tri-part; medium rbs\n\n  \n\n" //之后后端会消除空行
     },
-    "watch_users": [],
-    "rate_users": [
-        {
-            "id": 33,
-            "username": "fff"
-        },
-        {
-            "id": 34,
-            "username": "bbb"
-        }
-    ],
     "experience_set": [
         "http://testserver/api/forum/experiences/372/",
         "http://testserver/api/forum/experiences/373/"
@@ -404,7 +390,7 @@ posts（即为之前前端说的comments）
         },
         ...
     ],
-    "name": "E0240",
+    "name": "BBa_E0240",
     "designer": "Jennifer Braff",
     "group_name": "Antiquity",
     "part_type": "Reporter",
@@ -425,27 +411,7 @@ posts（即为之前前端说的comments）
 }
 ```
 
-
-
-### `GET` /api/forum/bricks/\<brick\_name\>/
-
-从iGEM官网上爬取名称为brick\_name的Brick数据，保存至数据库，并返回Brick内容。
-
-若该Brick已在数据库存在，则直接返回Brick内容，此时行为和\<Bricks\>的`retrieve`一样。
-
-> 此条API与Bricks的retrieve形式上相同。retrieve末尾是`id`，而此条末尾是`brick_name`，如`I6101`。
->
-> 但retrieve在未找到时只会返回404，而此条API在数据库找不到时会爬取。
-
-**Output**
-
-200 -> `Brick`
-
-400 -> 官网不存在该Brick
-
-500 -> 爬取过程中出错
-
-### `POST` /api/forum/bricks/\<brick\_id\>/star/
+### `POST` /api/forum/bricks/\<brick\_id\>|\<brick\_name\>/star/
 
 star 此 brick。
 
@@ -454,7 +420,7 @@ star 此 brick。
  + 400 -> `Fail` （失败，已 star）
  + 200 -> `OK`
 
-### `POST` /api/forum/bricks/\<brick\_id\>/unstar/
+### `POST` /api/forum/bricks/\<brick\_id\>|\<brick\_name\>/unstar/
 
 unstar 此 brick。
 
@@ -464,7 +430,7 @@ unstar 此 brick。
  + 200 -> `OK`
 
 
-### `POST` /api/forum/bricks/\<brick\_id\>/rate/
+### `POST` /api/forum/bricks/\<brick\_id\>|\<brick\_name\>/rate/
 
 为id为brick\_id的brick打分。
 
@@ -476,27 +442,7 @@ unstar 此 brick。
 }
 ```
 
-### `GET` /api/forum/bricks/\<brick\_id\>/watched\_users/
-### `GET` /api/forum/bricks/\<brick\_id\>/starred\_users/
-### `GET` /api/forum/bricks/\<brick\_id\>/rated\_users/
-
-获得相关用户的列表，支持分页。
-
-**Output**
-
- + 200 -> `Page<User>`
-
-### `GET` /api/users/(\<id\>|me|n:\<username\>)/watched\_bricks/
-### `GET` /api/users/(\<id\>|me|n:\<username\>)/starred\_bricks/
-### `GET` /api/users/(\<id\>|me|n:\<username\>)/rated\_bricks/
-
-获得某用户相关的 bricks，支持分页。
-
-**Output**
-
- + 200 -> `Page<Brick>`
-
-### `POST` /api/forum/bricks/\<brick\_id\>/watch/
+### `POST` /api/forum/bricks/\<brick\_id\>|\<brick\_name\>/watch/
 
 关注某个Brick。
 
@@ -506,7 +452,7 @@ unstar 此 brick。
 
 400 -> `Fail` （可能之前已经watch）
 
-### `POST` /api/forum/bricks/\<brick\_id\>/cancel_watch/
+### `POST` /api/forum/bricks/\<brick\_id\>|\<brick\_name\>/cancel_watch/
 
 取消关注某个Brick
 
@@ -516,22 +462,22 @@ unstar 此 brick。
 
 400 -> `Fail` (该用户之前未关注)
 
-### `GET` /api/forum/bricks/watched\_bricks/
 
-列出某用户所关注的Bricks。其**Output**与\<Brick\> API的`list`相同。
+### `GET` /api/forum/bricks/\<brick\_id\>|\<brick\_name\>/watched\_users/
+### `GET` /api/forum/bricks/\<brick\_id\>|\<brick\_name\>/starred\_users/
+### `GET` /api/forum/bricks/\<brick\_id\>|\<brick\_name\>/rated\_users/
 
-**Filters**
+获得相关用户的列表，支持分页。
 
-- `username` **必填**。 值为用户名，限定为返回author指定的用户所关注的Brick。
+**Output**
 
-- `short`
+ + 200 -> `Page<User>`
 
-  为`true`时，只返回每个Brick的id, name, api\_url。
+---
 
-  为`false`时，返回Brick的全部内容。
+## Article 相关
 
-
-## API \<Article\> /api/articles/
+### API \<Article\> /api/articles/
 
 **Filters**
 
@@ -541,7 +487,9 @@ unstar 此 brick。
 
 `retrieve`
 
-## API \<Activity\> /api/activities/
+## Activity 相关
+
+### API \<Activity\> /api/activities/
 
 **Operations**
 
@@ -618,9 +566,16 @@ unstar 此 brick。
 }
 ```
 
+---
 
+## User 友元 API
 
+### `GET` /api/users/(\<id\>|me|n:\<username\>)/watched\_bricks/
+### `GET` /api/users/(\<id\>|me|n:\<username\>)/starred\_bricks/
+### `GET` /api/users/(\<id\>|me|n:\<username\>)/rated\_bricks/
+### `GET` /api/users/(\<id\>|me|n:\<username\>)/voted\_experiences/
 
+---
 
 # 更改
 
