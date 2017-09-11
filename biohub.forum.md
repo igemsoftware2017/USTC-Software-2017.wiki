@@ -18,18 +18,17 @@
     author!: //如果为null则表示作者来自iGEM官网，非空则表示是本站作者
     {
         id: Number,
-        username: String
-    },
-    post_set!:
-    [
-        URL
-    ]
+        username: String,
+        avatar_url: URL
+    }
     brick!: Brick,
     brick_id*&: Number,
     title: String, //可为空
     author_name!: String, //当author为null时，这个可能有值（iGEM官网上的author信息）
 	pub_time!: DateTime,
-    up_vote_num!: Number
+    up_vote_num!: Number,
+    voted!: Boolean, // 标识当前已登录用户是否投了此 Experience
+    posts_num!: Number
 }
 ```
 
@@ -73,7 +72,8 @@
 ```javascript
 {
     file_ids&: [Number], //当需要把上传过的文件关联到这个markdown文档时，需要提供已经上传过的文件的id
-    text: String //markdown文本
+    text: String, //markdown文本
+    digest: String // 摘要，无换行，无格式，不超过 600 chars
 }
 ```
 
