@@ -21,47 +21,14 @@
         username: String,
         avatar_url: URL
     }
-    brick!: Brick,
+    brick!: ShortBrick,
     brick_id*&: Number,
     title: String, //可为空
     author_name!: String, //当author为null时，这个可能有值（iGEM官网上的author信息）
 	pub_time!: DateTime,
-    up_vote_num!: Number,
+    votes!: Number,
     voted!: Boolean, // 标识当前已登录用户是否投了此 Experience
     posts_num!: Number
-}
-```
-
-**type Brick**
-
-```javascript
-{
-    api_url!: URL, //指向自身的URL
-    document!: URL, //指向Article的detail-view的api url
-    experience_set!:
-    [
-        URL //experience detail-view的api url
-    ]
-    seq_features!: Array of SeqFeature, // ** RENAMED **
-    name!: String,
-    designer!: String,
-    group_name!: String,
-    part_type!: String,
-    nickname!: String,
-    part_status!: String,
-    sample_status!: String,
-    experience_status!: String,
-    use_num!: Number,
-    twin_num!: Number,
-    assembly_compatibility!: String, //eg: "[true,true,true,true,true,false]" 分别对应官网上从左到右的六个方块
-    parameters!: String,
-    categories!: String,
-    sequence_a!: String,
-    sequence_b!: String,
-    sub_parts!: String, //若为''则代表无sub_parts
-    rate_score!: Float,
-    rate_num!: Number,
-    stars: Number,
 }
 ```
 
@@ -91,23 +58,9 @@ experience下的评论。
     }
     experience_id*&: Number, //只写，不会发送至前端
     experience!: Experience,
-    content*: String, //注意这里没有提供markdown支持
+    content*: String, //注意这里没有提供 markdown 支持
     update_time!: DateTime,
     pub_time!: DateTime,
-}
-```
-
-**type SeqFeature**
-
-即官网Brick页面Sequence and Feature内，绘制每个“Ruler”所需的数据。
-
-```javascript
-{
-    feature_type!: String,
-    start_loc!: Number,
-    end_loc!: Number,
-    name!: String,
-    reverse!: Boolean
 }
 ```
 
@@ -217,7 +170,7 @@ posts（即为之前前端说的comments）
 ## Experience 相关
 
 ### API\<Experience\> /api/forum/experiences/
-### API\<Experience\> /api/forum/bricks/\<brick\_id\>|\<brick\_name\>/experiences/
+### API\<Experience\> /api/forum/bricks/\<brick\_name\>/experiences/
 
 **Filters**
 
@@ -277,8 +230,8 @@ posts（即为之前前端说的comments）
 }
 ```
 
-### `POST` /api/forum/experiences/\<experience\_id\>/up_vote/
-### `POST` /api/forum/bricks/\<brick\_id\>|\<brick\_name\>/experiences/\<experience\_id\>/up_vote/
+### `POST` /api/forum/experiences/\<experience\_id\>/vote/
+### `POST` /api/forum/bricks/\<brick\_name\>/experiences/\<experience\_id\>/vote/
 
 对id为experience\_id的experience点赞。需要登录。
 
@@ -287,8 +240,8 @@ posts（即为之前前端说的comments）
 - 200.成功
 - 400.失败(如给自己点赞、当前用户已投票)
 
-### `POST` /api/forum/experiences/\<experience\_id\>/cancel\_up\_vote/
-### `POST` /api/forum/bricks/\<brick\_id\>|\<brick\_name\>/experiences/\<experience\_id\>/cancel\_up\_vote/
+### `POST` /api/forum/experiences/\<experience\_id\>/unvote/
+### `POST` /api/forum/bricks/\<brick\_name\>/experiences/\<experience\_id\>/unvote/
 
 对id为experience\_id的experience取消点赞。需要登录。
 
@@ -298,182 +251,13 @@ posts（即为之前前端说的comments）
 - 400.失败(自己之前没有投过)
 
 ### `POST` /api/forum/experiences/\<experience\_id\>/voted\_users/
-### `POST` /api/forum/bricks/\<brick\_id\>|\<brick\_name\>/experiences/\<experience\_id\>/voted\_users/
+### `POST` /api/forum/bricks/\<brick\_name\>/experiences/\<experience\_id\>/voted\_users/
 
 获得相关用户的列表，支持分页。
 
 **Output**
 
  + 200 -> `Page<User>`
-
----
-
-## Brick 相关
-
-### API \<Brick\> /api/forum/bricks/
-
-**Note** brick 可用 id 和 name 两种方式索引，当用 name 索引但未找到时，爬虫会出动。
-
-**Operations**
-
-- `list`
-
-	**Filters**
-
-	- `name` 对应按关键字搜索Brick的功能。将过滤出名称以name开头的所有Brick。
-	- `short`
-
-  		为`true`时，只返回每个Brick的id, name, api\_url。
-
-  		为`false`时，返回Brick的全部内容。
-
-
-- `retrieve`
-
-`list`方法所返回的结果，相当于多个`retrieve`所返回的结果组成的列表，外加分页信息：
-
-```javascript
-{
-    "count": 3,
-    "next": null,
-    "previous": null,
-    "results": [
-        {    Brick1    },
-        {    Brick2    },
-        {    Brick3    },
-      ]
-}
-```
-
-
-
-以下是测试中`retrieve`方法返回的response内容供参考：
-
-```javascript
-{
-    "id": 397,
-    "api_url": "http://testserver/api/forum/bricks/397/",
-    "document": {
-        "text": "  \nGFP generator\n\nB0032.E0040.B0015\n\n  \n\n### Usage and Biology\n\ngfp tri-part; medium rbs\n\n  \n\n" //之后后端会消除空行
-    },
-    "experience_set": [
-        "http://testserver/api/forum/experiences/372/",
-        "http://testserver/api/forum/experiences/373/"
-    ],
-    "seqFeatures": [
-        {
-            "id": 1368,
-            "brick": "http://testserver/api/forum/bricks/397/",
-            "feature_type": "brick",
-            "start_loc": 20,
-            "end_loc": 739,
-            "name": "E0040",
-            "reserve": false
-        },
-        {
-            "id": 1369,
-            "brick": "http://testserver/api/forum/bricks/397/",
-            "feature_type": "brick",
-            "start_loc": 748,
-            "end_loc": 827,
-            "name": "B0010",
-            "reserve": false
-        },
-        {
-            "id": 1370,
-            "brick": "http://testserver/api/forum/bricks/397/",
-            "feature_type": "brick",
-            "start_loc": 836,
-            "end_loc": 876,
-            "name": "B0012",
-            "reserve": false
-        },
-        ...
-    ],
-    "name": "BBa_E0240",
-    "designer": "Jennifer Braff",
-    "group_name": "Antiquity",
-    "part_type": "Reporter",
-    "nickname": "GFP report",
-    "part_status": "Released HQ 2013",
-    "sample_status": "Sample In stock",
-    "experience_status": "1 Registry Star",
-    "use_num": 256,
-    "twin_num": 2,
-    "assembly_compatibility": "[true, true, true, true, true, false]",
-    "parameters": "[[\"emission\", \"Green\"], [\"excitation\", \"\"], [\"tag\", \"None\"]]",
-    "categories": "//classic/reporter/ret\n//plasmid/measurement",
-    "sequence_a": "tcacaca...",
-    "sequence_b": "agtgtgt...",
-    "sub_parts": "B0032,E0040,B0010,B0012",
-    "rate_score": "2.7",
-    "rate_num": 0
-}
-```
-
-### `POST` /api/forum/bricks/\<brick\_id\>|\<brick\_name\>/star/
-
-star 此 brick。
-
-**Output**
-
- + 400 -> `Fail` （失败，已 star）
- + 200 -> `OK`
-
-### `POST` /api/forum/bricks/\<brick\_id\>|\<brick\_name\>/unstar/
-
-unstar 此 brick。
-
-**Output**
-
- + 400 -> `Fail` （失败，未 star）
- + 200 -> `OK`
-
-
-### `POST` /api/forum/bricks/\<brick\_id\>|\<brick\_name\>/rate/
-
-为id为brick\_id的brick打分。
-
-**POST Data**
-
-```javascript
-{
-    'score': 4.5 //注意保留一位小数即可
-}
-```
-
-### `POST` /api/forum/bricks/\<brick\_id\>|\<brick\_name\>/watch/
-
-关注某个Brick。
-
-**Output**
-
-200 -> `OK`
-
-400 -> `Fail` （可能之前已经watch）
-
-### `POST` /api/forum/bricks/\<brick\_id\>|\<brick\_name\>/cancel_watch/
-
-取消关注某个Brick
-
-**Output**
-
-200 -> `OK`
-
-400 -> `Fail` (该用户之前未关注)
-
-
-### `GET` /api/forum/bricks/\<brick\_id\>|\<brick\_name\>/watched\_users/
-### `GET` /api/forum/bricks/\<brick\_id\>|\<brick\_name\>/starred\_users/
-### `GET` /api/forum/bricks/\<brick\_id\>|\<brick\_name\>/rated\_users/
-
-获得相关用户的列表，支持分页。
-
-**Output**
-
- + 200 -> `Page<User>`
-
----
 
 ## Article 相关
 
@@ -570,9 +354,6 @@ unstar 此 brick。
 
 ## User 友元 API
 
-### `GET` /api/users/(\<id\>|me|n:\<username\>)/watched\_bricks/
-### `GET` /api/users/(\<id\>|me|n:\<username\>)/starred\_bricks/
-### `GET` /api/users/(\<id\>|me|n:\<username\>)/rated\_bricks/
 ### `GET` /api/users/(\<id\>|me|n:\<username\>)/voted\_experiences/
 
 ---

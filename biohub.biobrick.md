@@ -1,61 +1,14 @@
-# Biobrick Restful API
+# API
 
-register name: `api:biobrick`
+## Data Types
 
-__Note__: Biobrick只读，不可更改。如果需要加入更改功能以后再说。
-
-## serializer
-
-`serializer.data` 的 fields:
-
-* `part_name`
-* `sequence`: DNA 序列
-* `short_desc`: 短描述
-* `description`: 长描述，虽然有些 biobrick 的 `description` 比 `short_desc` 还短
-* `uses`: 使用数
-* `urlset`: 一个字典，包含三个 keys: `part`, `related_parts` 与 `gb_download`。其中 `urlset['part']`是 biobrick 在 parts.igem.org 官网的 url。
-
-**API Modify:** 不再提供单独的 highlight 域，而是直接返回 highlight 结果。
-
-## retrieve
-
-功能: 通过pk（即 `part_id`）检索某个 biobrick，似乎更没有什么用的功能。
-
-url: /api/biobricks/\<pk\>/
-
-register name: `api:biobrick:biobrick-detail`
-
-method: get
-
-参数: 没参数
-
-返回格式:
-
-若成功: 状态码200, 格式同[serializer](#serializer)
-
-若不成功: 状态码视情况而定……
+#### type DetailBrick
 
 ```javascript
 {
-    detail: String // 出错信息
-}
-```
-
-## type Biobrick
-
-```javascript
-{
+    part_id: Number, // igem 官方库中的 id，绘制 ruler 时可能有用
     part_name: String,
-    sequence: String,
-    short_desc: String,
-    description: String,
-    uses: Number,
-    urlset: {
-        part: URL, // 官网 Part URL
-        related_parts: URL,
-        gb_download: URL // .gb 文件 URL
-    },
-    ac: { // RFC 标准
+    ac: {            // Accessibility Compatibility
         10: Boolean,
         12: Boolean,
         21: Boolean,
@@ -68,8 +21,8 @@ method: get
             type: String,
             first: Number,
             last: Number,
-            label: String,
-            reverse: Number
+            label: Number,
+            reverse: Number // 0 or 1
         },
         sub_parts: Array of {
             id: Number,
@@ -77,95 +30,174 @@ method: get
             nick_name: String,
             icon_url: URL
         },
-        part_id: Number
-    }
+        part_id: Number // 同 上一个 part_id
+    },
+    document: {
+        text: Markdown,
+        digest: String
+    },
+    weight: Float, // 排序权值
+    part_type: String,
+    author: String,
+    part_status: String,
+    sample_status: String,
+    uses: Number,
+    group_name: String,
+    experience_status: String,
+    twin_num: String,
+    parameters: Array of Array of String,
+    short_desc: String,
+    description: String,
+    status: String,
+    creation_date: Date,
+    works: String,
+    nickname: String,
+    categories: String,
+    sequence: String,
+
+    // biohub forum 相关字段
+    rates: Number, // 投票数
+    rate_score: String of Float, // 分数
+    stars: Number,
+    watches: Number,
 }
 ```
 
-## list
-
-功能: 列出已有的 biobricks。不知道这个功能有什么用，不想要可以去除。
-
-url: /api/biobricks/
-
-register name: `api:biobrick:biobrick-list`
-
-method: get
-
-参数:
-
-* `order`: 可选，表示 biobricks 排列顺序。可选值为`'part_name'`（按照 biobrick 名字排序），`'-uses'`（按照 uses 降序排序）。默认值为`'part_name'`
-* `page`: 表示页数。如无此参数默认为第一页。
-* `pagesize`: 自定义返回结果个数，要求为正整数，若提供值无效或未提供则采用默认值 20。最大值为 50，若提供值大于50则采用最大值 50。
-
-返回格式:
-
-若成功: 状态码 200,
+#### type ShortBrick
 
 ```javascript
 {
-    count: Number, // biobricks个数
-    next: URL | null, // 下一页
-    previous: URL | null, //前一页
-    results: Array // 一个列表，每一项均为serializer序列化后的data
+    part_type: String,
+    part_name: String,
+    uses: Number,
+    rates: Number,
+    rate_score: String of Float,
+    stars: Number,
+    watches: Number,
+    short_desc: String
 }
 ```
 
-若不成功: 状态码视情况而定……
+#### type Brick
+
+由 URL 参数决定为 `DetailBrick` 或 `ShortBrick`。
+
+> **NOTICE** igem 的官方数据库提供了 Biobrick 的大量信息，但仍有部分字段需通过爬虫获取，爬虫触发的时机为访问单个 brick 的详情时。若此前某 brick 未爬虫，部分字段取值会置 `null`。可能为 `null` 的字段为 `group_name`, `experience_status`, `twin_num`, `parameters`, `rates`, `rate_score`, `stars`, `watches`。
+
+## RESTful API
+
+### GET /api/forum/bricks/
+
+#### Query Params
+
+ + `q` 用于查询的 Query Statement。
+
+Query Statement 由 用空格分割的 Query Clause 组成。Query Clause 有以下几种：
+
+ + `<keyword>`，将 `<keyword>` 用于 `short_desc` 的模糊搜索
+ + `n:<keyword>`，将 `<keyword>` 用于 `part_name` 的模糊搜索
+ + `t:<keyword>`，将 `<keyword>` 用于 `part_type` 的模糊搜索
+ + `h:`，将关键词用 `<span class="highlight">` 和 `</span>` 括起来高亮
+
+未来可根据需求加入更多维度的查询。
+
+同种 Query Clause 用 `OR` 连接，不同种之间用 `AND` 连接。
+
+例子：`bio n:000 t:regu t:dna h:` 对应的伪 SQL （只是解释逻辑，后端不使用 SQL）为：
+
+```sql
+SELECT * FROM biobricks
+WHERE (short_desc LIKE '%bio%')
+    AND (part_name LIKE '%000%')
+    AND (part_type LIKE '%regu%' OR part_type LIKE '%dna%');
+```
+
+并将关键词高亮。
+
+#### Output
+
+ + 200 -> `Page<ShortBrick>`
+
+### GET /api/forum/bricks/\<part\_name\>/
+
+#### Output
+
+ + 404
+ + 200 -> `Page<DetailBrick>`
+
+### POST /api/forum/bricks/\<part\_name\>/rate/
+
+#### Input
+
+json。
 
 ```javascript
 {
-    detail: String // 出错信息
+    score: Float, // 0 <= score <= 5
 }
 ```
 
-## search
+#### Output
 
-### 依赖与安装
+ + 400
+ + 403
+ + 200 -> `String = 'OK'`
+
+### POST /api/forum/bricks/\<part\_name\>/unstar/
+### POST /api/forum/bricks/\<part\_name\>/star/
+### POST /api/forum/bricks/\<part\_name\>/watch/
+### POST /api/forum/bricks/\<part\_name\>/unwatch/
+
+#### Output
+
+ + 400 -> `String = 'Fail'` （没有做过前置操作，如 `unwatch` 前没有 `watch`）
+ + 403
+ + 200 -> `String = 'OK'`
+
+### GET /api/forum/bricks/\<part\_name\>/users_rated/
+### GET /api/forum/bricks/\<part\_name\>/users_watching/
+### GET /api/forum/bricks/\<part\_name\>/users_starred/
+
+### Output
+
+ + 200 -> `Page<User>`
+
+## User 友元 API
+
+### GET /api/users/(\<id\>|n:\<user\_name\>|me)/bricks\_watching/
+### GET /api/users/(\<id\>|n:\<user\_name\>|me)/bricks\_rated/
+### GET /api/users/(\<id\>|n:\<user\_name\>|me)/bricks\_starred/
+
+### Query Params
+
+ + `detail` 若出现此参数，则用 `DetailBrick` 返回。默认用 `ShortBrick` 返回。
+
+### Output
+
+ + 200 -> `Brick`
+
+## 安装
+
+### 数据库
+
+为了方便更新数据库，igem 的官方数据被独立存在于一个 database `igem` 中，`biohub` 通过建立虚拟表与其交互。
+
+安装流程：
+
+```bash
+$ mysql -u<username> -p -e "CREATE DATABASE IF NOT EXISTS igem;"
+$ mysql -u<username> -p igem < biobricks.sql
+$ biohub/biobrick/bin/updateparts.py -u <username> -pw <password> # 初次过滤及数据采集
+$ biohub/manage.py migrate # 建立虚拟表
+$ biohub/manage.py refreshweight # 更新权值
+$ biohub/manage.py update_index # 建立 ElasticSearch 的索引
+$ biohub/manage.py installjob # 建立/更新刷表的定时任务
+```
+
+### ElasticSearch
 
 为了实现各种功能并减小数据库的负担， search 使用 elasticsearch 后端，将大量数据存储为 index 以提供搜索服务。
 
 search 只有在正确安装 elasticsearch 的情况下才可以使用。elasticsearch 要求 <=2.x（3.x不被支持）。推荐按照 elasticsearch 官网方式安装。
 
 安装 elasticsearch 之后，需要在 http://127.0.0.1:9200/ 运行 elasticsearch。这也是 elasticsearch 的默认端口。由于 elasticsearch 运行端口自由度很高，将来可以考虑将程序内 elasticsearch 端口设置作为可自定义的设置项。
-
-**创建索引之前需要为数据库打补丁，命令为 `python biohub/biobrick/bin/fixtures.py`，用法参见 `--help`。**
-
-为了搜索，需要建立索引。命令为 `python manage.py update_index`。在我的电脑上大概需要 5min。
-
-我没有经过非常精确的测试，但是感觉上看搜索一次大概 1~3s。
-
-### 功能
-
-* 可以对 `part_name` 与 `short_desc` 进行模糊搜索，优先搜索 `part_name`
-* 支持高亮
-* 可以给定显示顺序
-* 可以给出拼写建议
-
-后端实现: 使用 haystack 框架与 elasticsearch 后端。原本使用 whoosh，但 whoosh 太慢。后期可能会尝试其他后端
-
-url: /api/biobricks/search/
-
-register name: `api:biobrick:biobrick-search`
-
-method: get
-
-API与list基本一致。
-
-不一致的参数:
-* `order`: 可选。默认为按照相关度排序。可选值为 `'part_name'` 与 `'-uses'`
-* `q`: 在 `short_desc` 与 `description` 中查询，支持高级查询语法
-* `highlight`: 可选。如果提供该变量，无论值为什么都会进行高亮
-
-返回格式: 类似[list](#list)。
-
-访问成功条件下，有以下区别：
-
-* 如果提供了 `highlight` 参数，结果中的 `part_name` 与 `short_desc` 会被标签 `<div class="highlighted">` 及 `</div>` 标记高亮。
-* 如果 `q` 拼写错误，`response.data` 中会有 `suggestion` 域，推荐正确的拼写。
-
-**Backend Modification**
-
-index 中仅保存搜索与排序相关的 `part_name`、`short_desc` 与 `uses` 三个字段，其他字段每次从数据库中提取；通过 `load_all()` 方法可提高访问数据库的效率；提取后将字段信息存储于 `cache` 中，`timeout` 现在设置为 **4min**。
-
-由于 search 功能需要访问数据库，因此 tes t中不可以再将 test database 与 indexes 分离开来。
