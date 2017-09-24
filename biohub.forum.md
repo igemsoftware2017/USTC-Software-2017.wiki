@@ -273,7 +273,15 @@ posts（即为之前前端说的comments）
 
 ## Activity 相关
 
-### API \<Activity\> /api/activities/
+### GET /api/forum/activities/timeline/
+
+返回已关注用户与已关注 Brick 相关的 Activity。
+
+#### Output
+
+ + 200 -> `Page<Activity>`
+
+### API \<Activity\> /api/forum/activities/
 
 **Operations**
 
@@ -284,7 +292,7 @@ posts（即为之前前端说的comments）
 	- `user` 筛选获取用户名为user的所有activity。
     - `type` 筛选 type 为指定类型的 activity，多个 type 用逗号分割，大小写敏感。
 
-  示例 `GET /api/activities/?user=user1&type=Rating,Watch`
+  示例 `GET /api/forum/activities/?user=user1&type=Rating,Watch`
 
 **Output**
 
